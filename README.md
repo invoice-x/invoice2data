@@ -71,7 +71,7 @@
 | tests/test\_cli\_logging.py                           |       33 |        0 |        0 |        0 |    100% |           |
 | tests/test\_cross\_page\_lines.py                     |       37 |        0 |        0 |        0 |    100% |           |
 | tests/test\_csv\_output.py                            |       47 |        0 |        0 |        0 |    100% |           |
-| tests/test\_dates.py                                  |       28 |        0 |        0 |        0 |    100% |           |
+| tests/test\_dates.py                                  |       29 |        0 |        0 |        0 |    100% |           |
 | tests/test\_deprecations.py                           |       11 |        0 |        0 |        0 |    100% |           |
 | tests/test\_doctr.py                                  |       46 |        0 |        0 |        0 |    100% |           |
 | tests/test\_excalibur.py                              |       55 |        0 |        2 |        0 |    100% |           |
@@ -116,7 +116,7 @@
 | tests/test\_text\_cache.py                            |       39 |        0 |        0 |        0 |    100% |           |
 | tests/test\_unece\_uom.py                             |       45 |        0 |        0 |        0 |    100% |           |
 | tests/test\_validators.py                             |       28 |        0 |        0 |        0 |    100% |           |
-| **TOTAL**                                             | **5033** |  **203** | **1074** |  **131** | **94%** |           |
+| **TOTAL**                                             | **5034** |  **203** | **1074** |  **131** | **94%** |           |
 
 
 ## Setup coverage badge

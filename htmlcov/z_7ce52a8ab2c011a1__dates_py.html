@@ -67,7 +67,7 @@
             <a id="nextFileLink" class="nav" href="z_7ce52a8ab2c011a1__regex_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.17.5">coverage.py v7.17.5</a>,
-            created at 2026-11-29 17:50 +0000
+            created at 2026-11-29 17:54 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -204,11 +204,15 @@
     <p class="run"><span class="n"><a id="t120" href="#t120">120</a></span><span class="t">        <span class="key">return</span> <span class="nam">result</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t121" href="#t121">121</a></span><span class="t">    <span class="com"># Outside English, numeric dates are day-first. ISO dates (year first) are</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t122" href="#t122">122</a></span><span class="t">    <span class="com"># excluded: dateutil reads 2026-03-05 as 3 May with dayfirst.</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t123" href="#t123">123</a></span><span class="t">    <span class="nam">dayfirst</span> <span class="op">=</span> <span class="nam">bool</span><span class="op">(</span><span class="nam">languages</span><span class="op">)</span> <span class="key">and</span> <span class="str">&quot;en&quot;</span> <span class="key">not</span> <span class="key">in</span> <span class="nam">languages</span> <span class="key">and</span> <span class="key">not</span> <span class="nam">cleaned</span><span class="op">[</span><span class="op">:</span><span class="num">4</span><span class="op">]</span><span class="op">.</span><span class="nam">isdigit</span><span class="op">(</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t124" href="#t124">124</a></span><span class="t">    <span class="nam">result</span> <span class="op">=</span> <span class="nam">_try_dateutil</span><span class="op">(</span><span class="nam">cleaned</span><span class="op">,</span> <span class="nam">dayfirst</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t125" href="#t125">125</a></span><span class="t">    <span class="key">if</span> <span class="nam">result</span> <span class="key">is</span> <span class="key">not</span> <span class="key">None</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t126" href="#t126">126</a></span><span class="t">        <span class="key">return</span> <span class="nam">result</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t127" href="#t127">127</a></span><span class="t">    <span class="key">return</span> <span class="nam">_try_dateparser</span><span class="op">(</span><span class="nam">value</span><span class="op">,</span> <span class="nam">date_formats</span><span class="op">,</span> <span class="nam">languages</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t123" href="#t123">123</a></span><span class="t">    <span class="nam">dayfirst</span> <span class="op">=</span> <span class="op">(</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t124" href="#t124">124</a></span><span class="t">        <span class="nam">bool</span><span class="op">(</span><span class="nam">languages</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t125" href="#t125">125</a></span><span class="t">        <span class="key">and</span> <span class="str">&quot;en&quot;</span> <span class="key">not</span> <span class="key">in</span> <span class="op">{</span><span class="nam">lang</span><span class="op">.</span><span class="nam">lower</span><span class="op">(</span><span class="op">)</span> <span class="key">for</span> <span class="nam">lang</span> <span class="key">in</span> <span class="nam">languages</span><span class="op">}</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t126" href="#t126">126</a></span><span class="t">        <span class="key">and</span> <span class="key">not</span> <span class="nam">cleaned</span><span class="op">[</span><span class="op">:</span><span class="num">4</span><span class="op">]</span><span class="op">.</span><span class="nam">isdigit</span><span class="op">(</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t127" href="#t127">127</a></span><span class="t">    <span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t128" href="#t128">128</a></span><span class="t">    <span class="nam">result</span> <span class="op">=</span> <span class="nam">_try_dateutil</span><span class="op">(</span><span class="nam">cleaned</span><span class="op">,</span> <span class="nam">dayfirst</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t129" href="#t129">129</a></span><span class="t">    <span class="key">if</span> <span class="nam">result</span> <span class="key">is</span> <span class="key">not</span> <span class="key">None</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t130" href="#t130">130</a></span><span class="t">        <span class="key">return</span> <span class="nam">result</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t131" href="#t131">131</a></span><span class="t">    <span class="key">return</span> <span class="nam">_try_dateparser</span><span class="op">(</span><span class="nam">value</span><span class="op">,</span> <span class="nam">date_formats</span><span class="op">,</span> <span class="nam">languages</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
 </main>
 <footer>
     <div class="content">
@@ -218,7 +222,7 @@
             <a class="nav" href="z_7ce52a8ab2c011a1__regex_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.17.5">coverage.py v7.17.5</a>,
-            created at 2026-11-29 17:50 +0000
+            created at 2026-11-29 17:54 +0000
         </p>
     </div>
 </footer>
