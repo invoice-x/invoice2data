@@ -120,7 +120,11 @@ def parse_date(
         return result
     # Outside English, numeric dates are day-first. ISO dates (year first) are
     # excluded: dateutil reads 2026-03-05 as 3 May with dayfirst.
-    dayfirst = bool(languages) and "en" not in languages and not cleaned[:4].isdigit()
+    dayfirst = (
+        bool(languages)
+        and "en" not in {lang.lower() for lang in languages}
+        and not cleaned[:4].isdigit()
+    )
     result = _try_dateutil(cleaned, dayfirst)
     if result is not None:
         return result
