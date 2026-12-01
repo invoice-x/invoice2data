@@ -124,7 +124,7 @@ def test_timeout_env_var(
 ) -> None:
     monkeypatch.setenv("INVOICE2DATA_REGEX_TIMEOUT", value)
     try:
-        assert importlib.reload(_regex).TIMEOUT == expected
+        assert expected == importlib.reload(_regex).TIMEOUT
     finally:
         monkeypatch.delenv("INVOICE2DATA_REGEX_TIMEOUT")
         importlib.reload(_regex)

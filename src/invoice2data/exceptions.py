@@ -71,7 +71,7 @@ class TemplateSyntaxError(InvoiceProcessingError, ValueError):
 
 
 class RegexTimeoutError(InvoiceProcessingError, ValueError):
-    """A regex match ran longer than the configured time limit.
+    r"""A regex match ran longer than the configured time limit.
 
     Raised by the :mod:`invoice2data.extract._regex` wrappers when a pattern
     backtracks catastrophically (ReDoS), e.g. ``^(.+)+\\d$`` against a long
