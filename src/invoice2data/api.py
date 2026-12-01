@@ -173,6 +173,12 @@ def extract_data(  # noqa: C901
 
     # A complete-but-lineless result beats OCR / nothing.
     if best is not None:
+        logger.warning(
+            "Returning partial data for %r using template %r because no line items "
+            "were extracted",
+            invoicefile,
+            best.get("template_name", "<unknown>"),
+        )
         return best
 
     # Nothing matched (or every match was incomplete): try OCR as a last resort.
