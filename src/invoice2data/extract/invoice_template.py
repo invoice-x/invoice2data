@@ -10,6 +10,7 @@ from logging import getLogger
 from pprint import pformat
 from typing import Any
 
+from ..exceptions import RegexTimeoutError
 from ..exceptions import RequiredFieldsMissingError
 from ..exceptions import TemplateSyntaxError
 from ..input import extract_text
@@ -44,10 +45,14 @@ def _keyword_matches(keyword: str, text: str) -> bool:
     as valid regex, so an existing simple-string keyword containing a stray
     metacharacter (``Company (Ltd)``) keeps matching literally instead of
     breaking. The fallback is DEBUG-logged so a template author can spot it
-    when investigating why their pattern didn't match.
+    when investigating why their pattern didn't match. A keyword that hits the
+    regex time limit (ReDoS) is logged and treated as not matching.
     """
     try:
         return _regex.search(keyword, text) is not None
+    except RegexTimeoutError as exc:
+        logger.warning("keyword %r treated as no match: %s", keyword, exc)
+        return False
     except _regex.error as exc:
         logger.debug(
             "keyword %r is not a valid regex (%s); falling back to substring match",
