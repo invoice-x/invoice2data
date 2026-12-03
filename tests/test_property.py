@@ -96,6 +96,12 @@ def test_parse_number_respects_decimal_separator(sep: str) -> None:
     assert tpl.parse_number(f"1{sep}25") == pytest.approx(1.25)
 
 
+def test_parse_number_strips_space_thousands_separator() -> None:
+    """A whole amount grouped with spaces, as in "12 500 Ft"."""
+    tpl = _tpl(options={**_tpl().options, "decimal_separator": ","})
+    assert tpl.parse_number("12 500") == 12500.0
+
+
 # --------------------------------------------------------------------------- #
 # parse_date                                                                  #
 # --------------------------------------------------------------------------- #
