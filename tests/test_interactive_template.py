@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-import yaml  # type: ignore[import-untyped]
+import yaml
 from click.testing import CliRunner
 
 from invoice2data.__main__ import main

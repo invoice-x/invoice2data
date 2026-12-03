@@ -22,7 +22,7 @@ import json
 from typing import Any
 
 import pytest
-import yaml  # type: ignore[import-untyped]
+import yaml
 from hypothesis import HealthCheck
 from hypothesis import assume
 from hypothesis import given

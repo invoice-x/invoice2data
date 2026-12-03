@@ -18,7 +18,7 @@ try:
     from yaml import YAMLError
     from yaml import load
 except ImportError:  # pragma: no cover
-    from yaml import SafeLoader  # type: ignore[import-untyped]
+    from yaml import SafeLoader
     from yaml import YAMLError
     from yaml import load
 

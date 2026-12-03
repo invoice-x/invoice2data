@@ -117,7 +117,7 @@ def excalibur_to_camelot_yaml(
               flavor: stream
               field: lines
     """
-    import yaml  # type: ignore[import-untyped]
+    import yaml
 
     blocks = excalibur_to_template(rule_options)
     for block in blocks:
