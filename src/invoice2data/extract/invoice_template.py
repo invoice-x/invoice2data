@@ -216,7 +216,7 @@ class InvoiceTemplate(OrderedDictType[str, Any]):
             # keep as a runtime TypeError (not asserting on hot path).
             raise TypeError(f"parse_number expected str, got {type(value).__name__}")
         # Early exit if no thousands separator or custom decimal separator is present
-        if not any(char in value for char in r",.'\s"):
+        if not _regex.search(r"[,.'\s]", value):
             return float(value)
 
         if not isinstance(self.options["decimal_separator"], str):
