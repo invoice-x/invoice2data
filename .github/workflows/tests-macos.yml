@@ -1,0 +1,54 @@
+name: Tests (macOS)
+
+# macOS runners are capacity-constrained: on push/PR the job often sat queued
+# until GitHub cancelled it ("not acquired by Runner"), turning master red for
+# no code reason. Run it weekly (and on demand) instead of on every push.
+on:
+  schedule:
+    - cron: "0 5 * * 1" # Mondays 05:00 UTC
+  workflow_dispatch:
+
+jobs:
+  tests:
+    name: tests 3.12 / macos-latest
+    runs-on: macos-latest
+    env:
+      NOXSESSION: tests
+      FORCE_COLOR: "1"
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+
+      - name: Create uv environment
+        run: uv venv
+
+      - name: Install system dependencies
+        run: |
+          brew update
+          # install ocrmypdf dependencies first
+          brew install \
+            exempi \
+            ghostscript \
+            jbig2enc \
+            openjpeg \
+            pngquant \
+            tesseract
+          brew install \
+            ocrmypdf \
+            imagemagick \
+            poppler
+          pip install -U ocrmypdf
+          mkdir -p ~/lib
+          ln -s "$(brew --prefix gs)/lib/libgs.dylib" ~/lib
+
+      - name: Run Nox
+        run: |
+          uvx nox --python=3.12  #noqa
