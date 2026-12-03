@@ -9,7 +9,7 @@ AI-assisted mode swaps this for :func:`ai.template_generator.generate_template`.
 import re
 from typing import Any
 
-import yaml  # type: ignore[import-untyped]
+import yaml
 
 from .candidates import Candidate
 from .candidates import find_candidates

@@ -205,6 +205,7 @@ module = [
     "dateparser.*",
     "dateutil",
     "dateutil.*",
+    "yaml",
 ]
 ignore_missing_imports = true
 
