@@ -5,7 +5,7 @@
 | Name                                                  |    Stmts |     Miss |   Branch |   BrPart |   Cover |   Missing |
 |------------------------------------------------------ | -------: | -------: | -------: | -------: | ------: | --------: |
 | src/invoice2data/\_\_init\_\_.py                      |        7 |        0 |        0 |        0 |    100% |           |
-| src/invoice2data/\_\_main\_\_.py                      |      238 |       16 |       86 |       15 |     90% |108-\>113, 113-\>118, 148, 157, 207, 241-243, 258, 266-\>exit, 422, 424, 427, 459-460, 528-529, 540, 584-\>587, 588-589 |
+| src/invoice2data/\_\_main\_\_.py                      |      238 |       16 |       86 |       16 |     90% |108-\>113, 113-\>118, 148, 157, 207, 241-243, 258, 266-\>exit, 422, 424, 427, 449-\>457, 459-460, 528-529, 540, 584-\>587, 588-589 |
 | src/invoice2data/ai/\_\_init\_\_.py                   |        6 |        0 |        0 |        0 |    100% |           |
 | src/invoice2data/ai/\_\_interface\_\_.py              |       18 |        2 |        2 |        0 |     90% |    33, 52 |
 | src/invoice2data/ai/config.py                         |       11 |        0 |        0 |        0 |    100% |           |
@@ -15,21 +15,21 @@
 | src/invoice2data/ai/providers/openai\_compatible.py   |       28 |        1 |        4 |        2 |     91% |75, 93-\>95 |
 | src/invoice2data/ai/schema\_json.py                   |       13 |        0 |        2 |        0 |    100% |           |
 | src/invoice2data/ai/template\_generator.py            |       42 |        3 |       16 |        3 |     90% |76, 83, 134 |
-| src/invoice2data/api.py                               |      163 |       15 |       68 |       10 |     87% |154-\>159, 181, 260-261, 280-\>279, 282, 428-\>430, 448-456, 471-\>469, 473, 489-\>exit, 498 |
+| src/invoice2data/api.py                               |      163 |       16 |       68 |       11 |     87% |129, 154-\>159, 181, 260-261, 280-\>279, 282, 428-\>430, 448-456, 471-\>469, 473, 489-\>exit, 498 |
 | src/invoice2data/exceptions.py                        |       17 |        0 |        4 |        1 |     95% |   41-\>43 |
 | src/invoice2data/extract/\_\_init\_\_.py              |        0 |        0 |        0 |        0 |    100% |           |
 | src/invoice2data/extract/\_dates.py                   |       42 |        2 |       10 |        0 |     96% |     34-35 |
 | src/invoice2data/extract/\_regex.py                   |       25 |        0 |        2 |        0 |    100% |           |
 | src/invoice2data/extract/candidates.py                |       59 |        4 |       20 |        3 |     91% |90-91, 125-\>123, 159, 161 |
 | src/invoice2data/extract/excalibur.py                 |       35 |        0 |       10 |        0 |    100% |           |
-| src/invoice2data/extract/invoice\_template.py         |      256 |       18 |      130 |       17 |     90% |111, 143, 148, 217, 223, 273, 281, 318-\>302, 418, 427-428, 474-\>exit, 477-\>exit, 546-\>541, 553-\>552, 573, 582-583, 600-606, 633-634 |
+| src/invoice2data/extract/invoice\_template.py         |      263 |       18 |      134 |       17 |     91% |112, 144, 149, 218, 224, 276, 290, 327-\>311, 427, 436-437, 483-\>exit, 486-\>exit, 555-\>550, 562-\>561, 582, 591-592, 609-615, 642-643 |
 | src/invoice2data/extract/labels.py                    |       33 |        0 |        6 |        0 |    100% |           |
 | src/invoice2data/extract/loader.py                    |      120 |        8 |       52 |        7 |     91% |76-80, 82-\>74, 118, 183-\>170, 226-230, 239-243, 249 |
 | src/invoice2data/extract/parsers/\_\_init\_\_.py      |        3 |        0 |        0 |        0 |    100% |           |
 | src/invoice2data/extract/parsers/\_\_interface\_\_.py |        0 |        0 |        0 |        0 |    100% |           |
 | src/invoice2data/extract/parsers/lines.py             |      159 |        3 |       92 |        9 |     95% |78, 121-\>138, 150-\>152, 165-\>167, 225-\>224, 256, 261, 420-\>417, 443-\>451 |
 | src/invoice2data/extract/parsers/records.py           |       13 |        0 |        8 |        0 |    100% |           |
-| src/invoice2data/extract/parsers/regex.py             |       73 |        6 |       36 |        4 |     91% |45-46, 52, 99-102, 121 |
+| src/invoice2data/extract/parsers/regex.py             |       75 |        6 |       38 |        4 |     91% |45-46, 52, 99-102, 121 |
 | src/invoice2data/extract/parsers/static.py            |        9 |        0 |        2 |        0 |    100% |           |
 | src/invoice2data/extract/plugins/\_\_init\_\_.py      |        0 |        0 |        0 |        0 |    100% |           |
 | src/invoice2data/extract/plugins/\_\_interface\_\_.py |        0 |        0 |        0 |        0 |    100% |           |
@@ -67,7 +67,7 @@
 | tests/test\_area\_extraction.py                       |       44 |        0 |        0 |        0 |    100% |           |
 | tests/test\_camelot.py                                |       83 |        6 |        2 |        1 |     92% |   180-188 |
 | tests/test\_candidates.py                             |       48 |        0 |        2 |        0 |    100% |           |
-| tests/test\_cli.py                                    |      254 |       33 |       66 |        6 |     85% |23, 60-\>59, 154, 183, 210, 383, 393-416, 424-455, 493 |
+| tests/test\_cli.py                                    |      254 |       34 |       66 |        7 |     84% |23, 60-\>59, 124, 154, 183, 210, 383, 393-416, 424-455, 493 |
 | tests/test\_cli\_logging.py                           |       33 |        0 |        0 |        0 |    100% |           |
 | tests/test\_cross\_page\_lines.py                     |       37 |        0 |        0 |        0 |    100% |           |
 | tests/test\_csv\_output.py                            |       47 |        0 |        0 |        0 |    100% |           |
@@ -79,6 +79,7 @@
 | tests/test\_extraction.py                             |       43 |        5 |       20 |        4 |     83% |30-32, 37, 57-\>49, 73 |
 | tests/test\_grouping.py                               |       11 |        0 |        0 |        0 |    100% |           |
 | tests/test\_gvision.py                                |       40 |        0 |        0 |        0 |    100% |           |
+| tests/test\_iban\_type.py                             |       30 |        0 |        0 |        0 |    100% |           |
 | tests/test\_input\_interface.py                       |       22 |        0 |        2 |        0 |    100% |           |
 | tests/test\_interactive\_template.py                  |       41 |        0 |        0 |        0 |    100% |           |
 | tests/test\_invoice\_template.py                      |      117 |        2 |        2 |        1 |     97% |   48, 265 |
@@ -117,7 +118,7 @@
 | tests/test\_text\_cache.py                            |       39 |        0 |        0 |        0 |    100% |           |
 | tests/test\_unece\_uom.py                             |       45 |        0 |        0 |        0 |    100% |           |
 | tests/test\_validators.py                             |       28 |        0 |        0 |        0 |    100% |           |
-| **TOTAL**                                             | **5048** |  **203** | **1074** |  **131** | **94%** |           |
+| **TOTAL**                                             | **5087** |  **205** | **1080** |  **134** | **94%** |           |
 
 
 ## Setup coverage badge
