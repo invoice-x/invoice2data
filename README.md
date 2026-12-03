@@ -40,7 +40,7 @@
 | src/invoice2data/extract/suggestions.py               |       19 |        0 |       10 |        0 |    100% |           |
 | src/invoice2data/extract/template\_builder.py         |       59 |        3 |       20 |        4 |     91% |59, 139, 174-\>172, 176 |
 | src/invoice2data/extract/unece\_uom.py                |       24 |        0 |       16 |        0 |    100% |           |
-| src/invoice2data/extract/utils.py                     |       23 |        2 |       16 |        2 |     90% |14-\>31, 29-30 |
+| src/invoice2data/extract/utils.py                     |       23 |        2 |       16 |        2 |     90% |15-\>32, 30-31 |
 | src/invoice2data/extract/validators.py                |       24 |        0 |        6 |        0 |    100% |           |
 | src/invoice2data/input/\_\_init\_\_.py                |       77 |        2 |       22 |        2 |     96% |  103, 128 |
 | src/invoice2data/input/\_\_interface\_\_.py           |        0 |        0 |        0 |        0 |    100% |           |
@@ -77,6 +77,7 @@
 | tests/test\_excalibur.py                              |       55 |        0 |        2 |        0 |    100% |           |
 | tests/test\_exceptions.py                             |       36 |        0 |        0 |        0 |    100% |           |
 | tests/test\_extraction.py                             |       43 |        5 |       20 |        4 |     83% |30-32, 37, 57-\>49, 73 |
+| tests/test\_grouping.py                               |       11 |        0 |        0 |        0 |    100% |           |
 | tests/test\_gvision.py                                |       40 |        0 |        0 |        0 |    100% |           |
 | tests/test\_input\_interface.py                       |       22 |        0 |        2 |        0 |    100% |           |
 | tests/test\_interactive\_template.py                  |       41 |        0 |        0 |        0 |    100% |           |
@@ -101,7 +102,7 @@
 | tests/test\_paddleocr.py                              |       32 |        0 |        0 |        0 |    100% |           |
 | tests/test\_page\_ranges.py                           |       84 |        0 |        0 |        0 |    100% |           |
 | tests/test\_pdf\_backends.py                          |       39 |        0 |        0 |        0 |    100% |           |
-| tests/test\_property.py                               |       66 |        2 |        0 |        0 |     97% |   111-112 |
+| tests/test\_property.py                               |       69 |        2 |        0 |        0 |     97% |   117-118 |
 | tests/test\_record\_values.py                         |       24 |        1 |        0 |        0 |     96% |        11 |
 | tests/test\_regex\_cache.py                           |       16 |        0 |        0 |        0 |    100% |           |
 | tests/test\_regex\_engine.py                          |       16 |        0 |        0 |        0 |    100% |           |
@@ -116,7 +117,7 @@
 | tests/test\_text\_cache.py                            |       39 |        0 |        0 |        0 |    100% |           |
 | tests/test\_unece\_uom.py                             |       45 |        0 |        0 |        0 |    100% |           |
 | tests/test\_validators.py                             |       28 |        0 |        0 |        0 |    100% |           |
-| **TOTAL**                                             | **5034** |  **203** | **1074** |  **131** | **94%** |           |
+| **TOTAL**                                             | **5048** |  **203** | **1074** |  **131** | **94%** |           |
 
 
 ## Setup coverage badge
