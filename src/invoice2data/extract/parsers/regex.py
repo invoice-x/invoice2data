@@ -187,10 +187,16 @@ def _apply_extract_number(settings: dict[str, Any], result: list[Any]) -> list[A
 def _apply_type_coercion(
     template: Any, settings: dict[str, Any], result: list[Any]
 ) -> list[Any]:
-    """Apply type coercion to the extracted values."""
+    """Apply type coercion to the extracted values.
+
+    Values that fail ``type: iban`` validation come back as None and are
+    dropped, so a valid match is kept even when an invalid one sits next to it.
+    """
     if "type" in settings:
         for k, v in enumerate(result):
             result[k] = template.coerce_type(v, settings["type"])
+        if settings["type"] == "iban":
+            result = [v for v in result if v is not None]
     return result
 
 

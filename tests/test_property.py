@@ -22,7 +22,7 @@ import json
 from typing import Any
 
 import pytest
-import yaml  # type: ignore[import-untyped]
+import yaml
 from hypothesis import HealthCheck
 from hypothesis import assume
 from hypothesis import given
@@ -94,6 +94,12 @@ def test_parse_number_respects_decimal_separator(sep: str) -> None:
     """A number with the declared separator round-trips to a float."""
     tpl = _tpl(options={**_tpl().options, "decimal_separator": sep})
     assert tpl.parse_number(f"1{sep}25") == pytest.approx(1.25)
+
+
+def test_parse_number_strips_space_thousands_separator() -> None:
+    """A whole amount grouped with spaces, as in "12 500 Ft"."""
+    tpl = _tpl(options={**_tpl().options, "decimal_separator": ","})
+    assert tpl.parse_number("12 500") == 12500.0
 
 
 # --------------------------------------------------------------------------- #

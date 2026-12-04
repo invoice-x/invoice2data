@@ -31,7 +31,7 @@ jobs:
           # goes red on Windows regressions. The best-effort `tests`
           # session above stays green-washed for full-matrix visibility.
           - { python: "3.12", os: "windows-latest", session: "windows_strict" }
-          - { python: "3.12", os: "macos-latest", session: "tests" }
+          # macOS runs weekly in tests-macos.yml (runner capacity cancels it on push).
           # - { python: "3.12", os: "ubuntu-latest", session: "typeguard" }
           - { python: "3.13", os: "ubuntu-latest", session: "xdoctest" }
           - { python: "3.13", os: "ubuntu-latest", session: "docs-build" }
@@ -66,26 +66,6 @@ jobs:
           sudo apt update
           sudo apt install tesseract-ocr poppler-utils imagemagick ghostscript
           uv pip install -U ocrmypdf
-
-      - name: Install system dependencies (macos-latest)
-        if: matrix.os == 'macos-latest'
-        run: |
-          brew update
-          # install ocrmypdf dependencies first
-          brew install \
-            exempi \
-            ghostscript \
-            jbig2enc \
-            openjpeg \
-            pngquant \
-            tesseract
-          brew install \
-            ocrmypdf \
-            imagemagick \
-            poppler
-          pip install -U ocrmypdf
-          mkdir -p ~/lib
-          ln -s "$(brew --prefix gs)/lib/libgs.dylib" ~/lib
 
       - name: Install system dependencies (windows-latest)
         if: matrix.os == 'windows-latest'

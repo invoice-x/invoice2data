@@ -112,7 +112,7 @@ By default, the `regex` parser removes duplicate matches. This means you'll get 
 
 **Optional Properties**
 
-* **`type`**:  Specifies the data type of the extracted value. Can be `int`, `float`, or `date`.
+* **`type`**:  Specifies the data type of the extracted value. Can be `int`, `float`, `date`, or `iban`. With `iban`, spaces and hyphens are removed, the value is upper-cased and checked for length and the ISO 13616 mod-97 checksum; a value that fails is dropped and a warning is logged.
 * **`group`**: Defines how to handle multiple matches. Options include:
     * `sum`: Sum the values.
     * `min`: Return the minimum value.
@@ -439,7 +439,7 @@ The plugin uses the following properties:
 
 **Optional Properties**
 
-* **`type`**:  Specifies the data type of the extracted value. Can be `int`, `float`, or `date`.
+* **`type`**:  Specifies the data type of the extracted value. Can be `int`, `float`, `date`, or `iban`. With `iban`, spaces and hyphens are removed, the value is upper-cased and checked for length and the ISO 13616 mod-97 checksum; a value that fails is dropped and a warning is logged.
 * **`group`**: Defines how to handle multiple matches. Options include:
     * `sum`: Sum the values.
     * `min`: Return the minimum value.

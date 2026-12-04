@@ -17,7 +17,7 @@ build-backend = "setuptools.build_meta"
 name = "invoice2data"
 authors = [{ name = "Manuel Riel" }]
 description = "Python parser to extract data from pdf invoice"
-version = "1.0.2"
+version = "1.1.0"
 keywords = ["python", "data-mining", "accounting", "invoice", "pdf", "parcing"]
 license = { text = "MIT" }
 readme = "README.md"
@@ -205,6 +205,7 @@ module = [
     "dateparser.*",
     "dateutil",
     "dateutil.*",
+    "yaml",
 ]
 ignore_missing_imports = true
 

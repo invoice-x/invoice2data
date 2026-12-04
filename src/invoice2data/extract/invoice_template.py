@@ -19,6 +19,7 @@ from . import _regex
 from . import parsers
 from . import schema
 from . import unece_uom
+from . import validators
 from .plugins import camelot
 from .plugins import lines
 from .plugins import tables
@@ -216,7 +217,7 @@ class InvoiceTemplate(OrderedDictType[str, Any]):
             # keep as a runtime TypeError (not asserting on hot path).
             raise TypeError(f"parse_number expected str, got {type(value).__name__}")
         # Early exit if no thousands separator or custom decimal separator is present
-        if not any(char in value for char in r",.'\s"):
+        if not _regex.search(r"[,.'\s]", value):
             return float(value)
 
         if not isinstance(self.options["decimal_separator"], str):
@@ -259,10 +260,12 @@ class InvoiceTemplate(OrderedDictType[str, Any]):
         Args:
             value (str): The value to be coerced.
             target_type (str): The target type to which the value should be coerced.
-                                  Valid values: 'int', 'float', 'date'.
+                                  Valid values: 'int', 'float', 'date', 'iban'.
 
         Returns:
-            Any: The coerced value.
+            Any: The coerced value. For ``iban`` this is the compact,
+                upper-cased IBAN, or None when it fails the length or
+                ISO 13616 mod-97 check.
 
         Raises:
             TemplateSyntaxError: If ``target_type`` is not one of the supported
@@ -278,8 +281,14 @@ class InvoiceTemplate(OrderedDictType[str, Any]):
             return float(self.parse_number(value))
         if target_type == "date" or target_type == "datetime":
             return self.parse_date(value)
+        if target_type == "iban":
+            iban = _regex.sub(r"[\s\-]+", "", value).upper()
+            if validators.validate_iban(iban):
+                return iban
+            logger.warning("Dropping invalid IBAN %r (length or mod-97 check)", value)
+            return None
         raise TemplateSyntaxError(
-            f"Unknown field type {target_type!r}; expected int/float/date/datetime",
+            f"Unknown field type {target_type!r}; expected int/float/date/datetime/iban",
             self.get("template_name"),
         )
 
