@@ -4,7 +4,7 @@
 
 | Name                                                  |    Stmts |     Miss |   Branch |   BrPart |   Cover |   Missing |
 |------------------------------------------------------ | -------: | -------: | -------: | -------: | ------: | --------: |
-| src/invoice2data/\_\_init\_\_.py                      |        7 |        0 |        0 |        0 |    100% |           |
+| src/invoice2data/\_\_init\_\_.py                      |        8 |        0 |        0 |        0 |    100% |           |
 | src/invoice2data/\_\_main\_\_.py                      |      238 |       16 |       86 |       15 |     90% |108-\>113, 113-\>118, 148, 157, 207, 241-243, 258, 266-\>exit, 422, 424, 427, 459-460, 528-529, 540, 584-\>587, 588-589 |
 | src/invoice2data/ai/\_\_init\_\_.py                   |        6 |        0 |        0 |        0 |    100% |           |
 | src/invoice2data/ai/\_\_interface\_\_.py              |       18 |        2 |        2 |        0 |     90% |    33, 52 |
@@ -15,14 +15,14 @@
 | src/invoice2data/ai/providers/openai\_compatible.py   |       28 |        1 |        4 |        2 |     91% |75, 93-\>95 |
 | src/invoice2data/ai/schema\_json.py                   |       13 |        0 |        2 |        0 |    100% |           |
 | src/invoice2data/ai/template\_generator.py            |       42 |        3 |       16 |        3 |     90% |76, 83, 134 |
-| src/invoice2data/api.py                               |      164 |       15 |       68 |       10 |     88% |154-\>159, 187, 266-267, 286-\>285, 288, 434-\>436, 454-462, 477-\>475, 479, 495-\>exit, 504 |
-| src/invoice2data/exceptions.py                        |       17 |        0 |        4 |        1 |     95% |   41-\>43 |
+| src/invoice2data/api.py                               |      177 |       15 |       74 |       10 |     88% |159-\>164, 192, 282-283, 302-\>301, 304, 464-\>466, 489-497, 514-\>512, 516, 532-\>exit, 541 |
+| src/invoice2data/exceptions.py                        |       23 |        0 |        4 |        1 |     96% |   41-\>43 |
 | src/invoice2data/extract/\_\_init\_\_.py              |        0 |        0 |        0 |        0 |    100% |           |
 | src/invoice2data/extract/\_dates.py                   |       42 |        2 |       10 |        0 |     96% |     34-35 |
-| src/invoice2data/extract/\_regex.py                   |       25 |        0 |        2 |        0 |    100% |           |
+| src/invoice2data/extract/\_regex.py                   |       64 |        0 |       14 |        0 |    100% |           |
 | src/invoice2data/extract/candidates.py                |       59 |        4 |       20 |        3 |     91% |90-91, 125-\>123, 159, 161 |
 | src/invoice2data/extract/excalibur.py                 |       35 |        0 |       10 |        0 |    100% |           |
-| src/invoice2data/extract/invoice\_template.py         |      263 |       18 |      134 |       17 |     91% |112, 144, 149, 218, 224, 276, 290, 327-\>311, 427, 436-437, 483-\>exit, 486-\>exit, 555-\>550, 562-\>561, 582, 591-592, 609-615, 642-643 |
+| src/invoice2data/extract/invoice\_template.py         |      267 |       18 |      134 |       17 |     91% |117, 149, 154, 223, 229, 281, 295, 332-\>316, 432, 441-442, 488-\>exit, 491-\>exit, 560-\>555, 567-\>566, 587, 596-597, 614-620, 647-648 |
 | src/invoice2data/extract/labels.py                    |       33 |        0 |        6 |        0 |    100% |           |
 | src/invoice2data/extract/loader.py                    |      120 |        8 |       52 |        7 |     91% |76-80, 82-\>74, 118, 183-\>170, 226-230, 239-243, 249 |
 | src/invoice2data/extract/parsers/\_\_init\_\_.py      |        3 |        0 |        0 |        0 |    100% |           |
@@ -107,6 +107,7 @@
 | tests/test\_record\_values.py                         |       24 |        1 |        0 |        0 |     96% |        11 |
 | tests/test\_regex\_cache.py                           |       16 |        0 |        0 |        0 |    100% |           |
 | tests/test\_regex\_engine.py                          |       16 |        0 |        0 |        0 |    100% |           |
+| tests/test\_regex\_timeout.py                         |       98 |        0 |        2 |        0 |    100% |           |
 | tests/test\_schema.py                                 |       18 |        0 |        0 |        0 |    100% |           |
 | tests/test\_static.py                                 |       11 |        0 |        0 |        0 |    100% |           |
 | tests/test\_suggestions.py                            |       15 |        0 |        0 |        0 |    100% |           |
@@ -118,7 +119,7 @@
 | tests/test\_text\_cache.py                            |       39 |        0 |        0 |        0 |    100% |           |
 | tests/test\_unece\_uom.py                             |       45 |        0 |        0 |        0 |    100% |           |
 | tests/test\_validators.py                             |       28 |        0 |        0 |        0 |    100% |           |
-| **TOTAL**                                             | **5117** |  **203** | **1084** |  **131** | **94%** |           |
+| **TOTAL**                                             | **5278** |  **203** | **1104** |  **131** | **94%** |           |
 
 
 ## Setup coverage badge
