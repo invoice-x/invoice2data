@@ -12,6 +12,7 @@ For more detailed parsing "type" and "group" settings can be specified.
 """
 
 import logging
+import unicodedata
 from collections import OrderedDict
 from typing import Any
 
@@ -139,9 +140,11 @@ def _apply_replace(settings: dict[str, Any], result: list[Any]) -> list[Any]:
 #: First numeric token in a string -- sign + digits with optional thousands /
 #: decimal separators (``.``, ``,``, whitespace, ``'``). Does NOT truncate
 #: large numbers: matches ``1234``, ``1234.56``, ``1.234,56``, ``1,234.56``,
-#: ``12123``, ``25.50``, ``-42`` in full. Locale-aware splitting into integer
-#: vs decimal is left to :func:`InvoiceTemplate.parse_number` downstream.
-_NUMBER_RE = r"[-+]?\d+(?:[.,\s']\d+)*"
+#: ``12123``, ``25.50``, ``-42`` in full. A sign written before a currency
+#: symbol (``-$1,716.96``) is kept and the symbol dropped. Locale-aware
+#: splitting into integer vs decimal is left to
+#: :func:`InvoiceTemplate.parse_number` downstream.
+_NUMBER_RE = r"([-+]?)(?:([^\w\s.,'+-])\s*)?(\d+(?:[.,\s']\d+)*)"
 
 
 def _extract_number(value: Any) -> Any:
@@ -160,7 +163,14 @@ def _extract_number(value: Any) -> Any:
     if not isinstance(value, str):
         return value
     match = _regex.search(_NUMBER_RE, value)
-    return match.group() if match else value
+    if not match:
+        return value
+    sign, symbol, number = match.groups()
+    # A sign in front of a symbol belongs to the number only when the symbol
+    # is a currency symbol; ``item-#5`` is not a negative amount.
+    if symbol and unicodedata.category(symbol) != "Sc":
+        sign = ""
+    return str(sign + number)
 
 
 def _apply_extract_number(settings: dict[str, Any], result: list[Any]) -> list[Any]:
