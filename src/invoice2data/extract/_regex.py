@@ -76,9 +76,13 @@ def _timeout_kwargs() -> dict[str, float]:
     The limit is only passed when ``TIMEOUT`` is positive and the active engine
     is ``regex`` (the stdlib :mod:`re` methods don't accept ``timeout``).
     """
-    if TIMEOUT > 0 and ENGINE == "regex":
-        return {"timeout": TIMEOUT}
-    return {}
+    return {"timeout": TIMEOUT} if _ENFORCED else {}
+
+
+#: Whether the time limit is active. Resolved once at import so the default
+#: (disabled) path skips the timeout plumbing entirely: these wrappers are on
+#: the extraction hot path.
+_ENFORCED: bool = TIMEOUT > 0 and ENGINE == "regex"
 
 
 @contextmanager
@@ -121,6 +125,8 @@ def search(pattern: str, string: str, flags: int = 0) -> "re.Match[str] | None":
     Returns:
         re.Match[str] | None: A match object, or None if there is no match.
     """
+    if not _ENFORCED:
+        return compile(pattern, flags).search(string)
     with _translate_timeout(pattern):
         return cast(
             "re.Match[str] | None",
@@ -139,6 +145,8 @@ def findall(pattern: str, string: str, flags: int = 0) -> Any:
     Returns:
         Any: A list of matches (strings or tuples of groups).
     """
+    if not _ENFORCED:
+        return compile(pattern, flags).findall(string)
     with _translate_timeout(pattern):
         return _compiled(pattern, flags).findall(string, **_timeout_kwargs())
 
@@ -157,11 +165,12 @@ def finditer(pattern: str, string: str, flags: int = 0) -> Any:
             eagerly so a timeout is raised (and translated) here rather than
             mid-iteration in the caller.
     """
-    kwargs = _timeout_kwargs()
-    if not kwargs:
+    if not _ENFORCED:
         return compile(pattern, flags).finditer(string)
     with _translate_timeout(pattern):
-        return iter(list(_compiled(pattern, flags).finditer(string, **kwargs)))
+        return iter(
+            list(_compiled(pattern, flags).finditer(string, **_timeout_kwargs()))
+        )
 
 
 def split(pattern: str, string: str, maxsplit: int = 0, flags: int = 0) -> Any:
@@ -176,6 +185,8 @@ def split(pattern: str, string: str, maxsplit: int = 0, flags: int = 0) -> Any:
     Returns:
         Any: A list of substrings.
     """
+    if not _ENFORCED:
+        return compile(pattern, flags).split(string, maxsplit)
     with _translate_timeout(pattern):
         return _compiled(pattern, flags).split(string, maxsplit, **_timeout_kwargs())
 
@@ -193,6 +204,8 @@ def sub(pattern: str, repl: str, string: str, count: int = 0, flags: int = 0) ->
     Returns:
         str: The string with replacements applied.
     """
+    if not _ENFORCED:
+        return compile(pattern, flags).sub(repl, string, count)
     with _translate_timeout(pattern):
         return cast(
             "str",
