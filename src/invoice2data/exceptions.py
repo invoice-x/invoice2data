@@ -68,3 +68,34 @@ class TemplateSyntaxError(InvoiceProcessingError, ValueError):
         if template_name:
             message = f"{message} (template {template_name})"
         super().__init__(message)
+
+
+class RegexTimeoutError(InvoiceProcessingError, ValueError):
+    r"""A regex match ran longer than the configured time limit.
+
+    Raised by the :mod:`invoice2data.extract._regex` wrappers when a pattern
+    backtracks catastrophically (ReDoS), e.g. ``^(a|a)+\\d$`` against a long
+    non-matching line. Only raised when the opt-in limit
+    (``INVOICE2DATA_REGEX_TIMEOUT``) is set and the ``regex`` engine is active
+    (``INVOICE2DATA_REGEX_ENGINE=regex``). Subclasses :class:`ValueError` so
+    the input-backend cascade's existing ``except ValueError`` handling skips
+    the template instead of hanging.
+
+    Args:
+        pattern (str): The pattern that timed out.
+        timeout (float): The limit that was exceeded, in seconds.
+
+    Attributes:
+        pattern (str): The pattern that timed out.
+        timeout (float): The limit that was exceeded, in seconds.
+        template_name (str | None): The template that was aborted, when known
+            (filled in by :func:`invoice2data.extract_data`).
+    """
+
+    def __init__(self, pattern: str, timeout: float) -> None:
+        self.pattern = pattern
+        self.timeout = timeout
+        self.template_name: str | None = None
+        super().__init__(
+            f"Regex {pattern!r} exceeded the {timeout:g}s match time limit"
+        )

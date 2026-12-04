@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from .exceptions import NoTemplateFoundError
+from .exceptions import RegexTimeoutError
 from .exceptions import RequiredFieldsMissingError
 from .extract.invoice_template import InvoiceTemplate
 from .extract.loader import read_templates
@@ -84,9 +85,11 @@ def extract_data(  # noqa: C901
             tagged ``extraction_method: "ai"``. Opt-in; defaults to False.
         raise_on_error (bool, optional): When True, raise a typed
             :class:`~invoice2data.exceptions.InvoiceProcessingError` on failure
-            instead of returning ``{}`` -- ``RequiredFieldsMissingError`` when a
-            template matched but a required field could not be parsed, otherwise
-            ``NoTemplateFoundError``. Defaults to False (the historical ``{}`` contract).
+            instead of returning ``{}`` -- ``RegexTimeoutError`` when a matched
+            template was aborted by the regex time limit,
+            ``RequiredFieldsMissingError`` when a template matched but a required
+            field could not be parsed, otherwise ``NoTemplateFoundError``.
+            Defaults to False (the historical ``{}`` contract).
 
     Returns:
         dict[str, Any]: Extracted and matched fields, or an empty dict ``{}`` if
@@ -95,7 +98,8 @@ def extract_data(  # noqa: C901
 
     Raises:
         InvoiceProcessingError: When ``raise_on_error`` is True and extraction
-            fails (``RequiredFieldsMissingError`` or ``NoTemplateFoundError``).
+            fails (``RegexTimeoutError``, ``RequiredFieldsMissingError`` or
+            ``NoTemplateFoundError``).
 
     Notes:
         Import the required `input_module` when using invoice2data as a library.
@@ -122,6 +126,7 @@ def extract_data(  # noqa: C901
     auto = input_module is None
     best: dict[str, Any] | None = None  # complete-but-lineless result, kept as fallback
     field_errors: list[RequiredFieldsMissingError] = []  # missing-fields reasons (#190)
+    timeouts: list[RegexTimeoutError] = []  # templates aborted by the regex limit
 
     for reader in readers:
         extracted_str = _safe_to_text(reader, invoicefile)
@@ -158,7 +163,7 @@ def extract_data(  # noqa: C901
 
         logger.info("Using %s template", template["template_name"])
         result = _run_template(
-            template, extracted_str, invoicefile, reader, field_errors
+            template, extracted_str, invoicefile, reader, field_errors, timeouts
         )
         if result:
             # A template that declares line items but yields none usually means a
@@ -182,7 +187,7 @@ def extract_data(  # noqa: C901
         return best
 
     # Nothing matched (or every match was incomplete): try OCR as a last resort.
-    result = _ocr_last_resort(invoicefile, templates, readers)
+    result = _ocr_last_resort(invoicefile, templates, readers, timeouts)
     if result:
         return result
 
@@ -191,10 +196,21 @@ def extract_data(  # noqa: C901
     if ai_result:
         return ai_result
 
-    logger.error("No template for %s", invoicefile)
+    if timeouts:
+        # A template matched but was aborted: say so instead of "No template".
+        aborted = sorted({str(exc.template_name) for exc in timeouts})
+        logger.error(
+            "Template %s matched %s but was aborted by the regex time limit",
+            ", ".join(aborted),
+            invoicefile,
+        )
+    else:
+        logger.error("No template for %s", invoicefile)
     if raise_on_error:
-        # A matched-but-incomplete template is a more useful reason than "no
-        # template", so prefer the missing-fields error when we have one.
+        # A matched-but-aborted or matched-but-incomplete template is a more
+        # useful reason than "no template", so prefer those errors.
+        if timeouts:
+            raise timeouts[-1]
         if field_errors:
             raise field_errors[-1]
         raise NoTemplateFoundError(f"No template matched {invoicefile}")
@@ -406,8 +422,9 @@ def _run_template(
     invoicefile: str,
     reader: Any,
     errors: list[RequiredFieldsMissingError] | None = None,
+    timeouts: list[RegexTimeoutError] | None = None,
 ) -> dict[str, Any]:
-    """Run a matched template, returning ``{}`` if required fields are missing.
+    """Run a matched template, returning ``{}`` if it fails.
 
     Args:
         template (InvoiceTemplate): The matched template.
@@ -416,6 +433,8 @@ def _run_template(
         reader (Any): The backend that produced ``extracted_str``.
         errors (list[RequiredFieldsMissingError] | None): When given, a missing-fields
             failure is appended here (so the caller can surface why it failed).
+        timeouts (list[RegexTimeoutError] | None): When given, a regex time-limit
+            abort is appended here, tagged with the template name.
 
     Returns:
         dict[str, Any]: The extracted fields, or ``{}`` when the template matched
@@ -424,6 +443,17 @@ def _run_template(
     optimized_str = template.prepare_input(extracted_str)
     try:
         return template.extract(optimized_str, invoicefile, reader)
+    except RegexTimeoutError as exc:
+        logger.warning(
+            "Template %s aborted under %s: %s",
+            template["template_name"],
+            reader.__name__,
+            exc,
+        )
+        if timeouts is not None:
+            exc.template_name = template["template_name"]
+            timeouts.append(exc)
+        return {}
     except ValueError as exc:
         logger.debug(
             "Template %s matched under %s but extraction was incomplete: %s",
@@ -437,7 +467,10 @@ def _run_template(
 
 
 def _ocr_last_resort(
-    invoicefile: str, templates: list[InvoiceTemplate], readers: list[Any]
+    invoicefile: str,
+    templates: list[InvoiceTemplate],
+    readers: list[Any],
+    timeouts: list[RegexTimeoutError] | None = None,
 ) -> dict[str, Any]:
     """Try OCR (ocrmypdf) when the primary backends produced no usable match.
 
@@ -445,6 +478,8 @@ def _ocr_last_resort(
         invoicefile (str): Path to the invoice file.
         templates (list[InvoiceTemplate]): Candidate templates.
         readers (list[Any]): Backends already attempted (to avoid repeating).
+        timeouts (list[RegexTimeoutError] | None): Collects regex time-limit
+            aborts, as in :func:`_run_template`.
 
     Returns:
         dict[str, Any]: Extracted fields from the OCR pass, or ``{}``.
@@ -459,7 +494,9 @@ def _ocr_last_resort(
     if template is None:
         return {}
     logger.info("Using %s template (ocrmypdf fallback)", template["template_name"])
-    return _run_template(template, extracted_str, invoicefile, ocrmypdf)
+    return _run_template(
+        template, extracted_str, invoicefile, ocrmypdf, timeouts=timeouts
+    )
 
 
 def _sample_text(invoicefile: str, input_module: Any = None) -> str:
