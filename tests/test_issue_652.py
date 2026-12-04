@@ -80,6 +80,20 @@ def test_extract_number_keeps_sign() -> None:
     assert _extract_number("+17.5") == "+17.5"
 
 
+def test_extract_number_keeps_sign_before_currency_symbol() -> None:
+    """A sign written before the currency symbol (``-$1,716.96``) is kept."""
+    assert _extract_number("-$1,716.96") == "-1,716.96"
+    assert _extract_number("-€25.50") == "-25.50"
+    assert _extract_number("+£ 5") == "+5"
+
+
+def test_extract_number_ignores_hyphen_before_other_symbols() -> None:
+    """A hyphen before a symbol that is not a currency symbol is not a sign."""
+    assert _extract_number("item-#5") == "5"
+    assert _extract_number("ref -/5") == "5"
+    assert _extract_number("-(5.00)") == "5.00"
+
+
 def test_extract_number_returns_input_on_no_digits() -> None:
     """No digits -> hand the value back unchanged.
 
@@ -116,6 +130,18 @@ def test_regex_parser_extract_number_float() -> None:
     }
     result = regex_parser.parse(_TEMPLATE_STUB, "price", settings, "price €25.50")
     assert result == 25.50
+
+
+def test_regex_parser_extract_number_negative_with_currency_symbol() -> None:
+    """The cookbook recipe for issue #229 yields a negative amount."""
+    settings = {
+        "regex": r"Balance\s+(-?\$?[\d,]+\.\d{2})",
+        "type": "float",
+        "extract_number": True,
+    }
+    text = "Balance -$1,716.96"
+    result = regex_parser.parse(_TEMPLATE_STUB, "amount", settings, text)
+    assert result == -1716.96
 
 
 def test_regex_parser_extract_number_off_by_default() -> None:
