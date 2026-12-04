@@ -74,10 +74,12 @@ class RegexTimeoutError(InvoiceProcessingError, ValueError):
     r"""A regex match ran longer than the configured time limit.
 
     Raised by the :mod:`invoice2data.extract._regex` wrappers when a pattern
-    backtracks catastrophically (ReDoS), e.g. ``^(.+)+\\d$`` against a long
-    non-matching line. Subclasses :class:`ValueError` so the input-backend
-    cascade's existing ``except ValueError`` handling skips the template
-    instead of hanging.
+    backtracks catastrophically (ReDoS), e.g. ``^(a|a)+\\d$`` against a long
+    non-matching line. Only raised when the opt-in limit
+    (``INVOICE2DATA_REGEX_TIMEOUT``) is set and the ``regex`` engine is active
+    (``INVOICE2DATA_REGEX_ENGINE=regex``). Subclasses :class:`ValueError` so
+    the input-backend cascade's existing ``except ValueError`` handling skips
+    the template instead of hanging.
 
     Args:
         pattern (str): The pattern that timed out.

@@ -6,30 +6,29 @@ every call. The engine is selected once at import time: the stdlib :mod:`re` by
 default, or the API-compatible third-party ``regex`` package when
 ``INVOICE2DATA_REGEX_ENGINE=regex`` is set in the environment.
 
-Each match runs under a time limit (``INVOICE2DATA_REGEX_TIMEOUT`` seconds,
-default 10, 0 disables) and raises
-:class:`~invoice2data.exceptions.RegexTimeoutError` when exceeded, so a
-catastrophically backtracking template pattern can't hang extraction. The
-limit uses ``SIGALRM`` and so applies on POSIX in the main thread only;
-elsewhere matches run unguarded.
+An opt-in time limit can be applied to each match by setting
+``INVOICE2DATA_REGEX_TIMEOUT`` to a positive number of seconds (it is off by
+default; unset, 0 or an invalid value disables it). It relies on the ``regex``
+engine's native ``timeout`` argument, so it only takes effect together with
+``INVOICE2DATA_REGEX_ENGINE=regex``; the stdlib :mod:`re` has no equivalent and
+ignores it (with a warning). A match that exceeds the limit raises
+:class:`~invoice2data.exceptions.RegexTimeoutError`, so a catastrophically
+backtracking template pattern can't hang extraction.
 """
 
 import os
 import re
-import signal
-import threading
-from collections.abc import Callable
 from collections.abc import Iterator
 from contextlib import contextmanager
 from functools import lru_cache
+from logging import getLogger
 from typing import Any
-from typing import TypeVar
 from typing import cast
 
 from invoice2data.exceptions import RegexTimeoutError
 
 
-_T = TypeVar("_T")
+logger = getLogger(__name__)
 
 _engine: Any = re
 if os.environ.get("INVOICE2DATA_REGEX_ENGINE", "re").lower() == "regex":
@@ -51,73 +50,44 @@ error = _engine.error
 
 def _read_timeout() -> float:
     try:
-        return max(0.0, float(os.environ.get("INVOICE2DATA_REGEX_TIMEOUT", "10")))
+        return max(0.0, float(os.environ.get("INVOICE2DATA_REGEX_TIMEOUT", "0")))
     except ValueError:
-        return 10.0
+        return 0.0
 
 
 #: Per-call match time limit in seconds, from ``INVOICE2DATA_REGEX_TIMEOUT``
-#: (default 10; 0 disables). Guards against catastrophic backtracking (ReDoS)
-#: in template-supplied patterns without changing the regex engine.
+#: (opt-in: default 0, which disables it). Guards against catastrophic
+#: backtracking (ReDoS) in template-supplied patterns. Only enforced by the
+#: ``regex`` engine; see :func:`_timeout_kwargs`.
 TIMEOUT: float = _read_timeout()
 
-
-class _Expired(BaseException):
-    """Raised by the SIGALRM handler.
-
-    A BaseException so no ``except Exception`` between here and the guard
-    swallows it.
-    """
-
-
-def _on_alarm(signum: int, frame: Any) -> None:
-    raise _Expired
-
-
-def _can_use_alarm() -> bool:
-    """Whether a SIGALRM timer can be armed safely for the current call.
-
-    Requires POSIX ``setitimer`` (not Windows), the main thread (only it can
-    install signal handlers), and no timer already pending -- the host
-    application's own ``alarm``/``setitimer`` is never clobbered, and nested
-    guarded calls fall through to the outer one.
-    """
-    return (
-        TIMEOUT > 0
-        and hasattr(signal, "setitimer")
-        and threading.current_thread() is threading.main_thread()
-        and signal.getitimer(signal.ITIMER_REAL)[0] == 0
+if TIMEOUT > 0 and ENGINE != "regex":
+    logger.warning(
+        "INVOICE2DATA_REGEX_TIMEOUT is set but the active regex engine is %r, "
+        "which does not support timeouts; set INVOICE2DATA_REGEX_ENGINE=regex "
+        "(and install the 'regex' package) to enforce it",
+        ENGINE,
     )
 
 
-@contextmanager
-def _time_limit(pattern: str) -> Iterator[None]:
-    """Abort the enclosed match with :class:`RegexTimeoutError` after ``TIMEOUT``.
+def _timeout_kwargs() -> dict[str, float]:
+    """Extra keyword arguments for a match call: ``timeout`` when it is enforced.
 
-    CPython's ``re`` (and ``regex``) check for pending signals while
-    backtracking, so the handler interrupts a runaway match. Where a timer
-    can't be armed (see :func:`_can_use_alarm`) the call runs unguarded.
+    The limit is only passed when ``TIMEOUT`` is positive and the active engine
+    is ``regex`` (the stdlib :mod:`re` methods don't accept ``timeout``).
     """
-    if not _can_use_alarm():
-        yield
-        return
-    previous = signal.signal(signal.SIGALRM, _on_alarm)
+    if TIMEOUT > 0 and ENGINE == "regex":
+        return {"timeout": TIMEOUT}
+    return {}
+
+
+@contextmanager
+def _translate_timeout(pattern: str) -> Iterator[None]:
+    """Re-raise the ``regex`` engine's ``TimeoutError`` as RegexTimeoutError."""
     try:
-        signal.setitimer(signal.ITIMER_REAL, TIMEOUT)
-        try:
-            yield
-        finally:
-            signal.setitimer(signal.ITIMER_REAL, 0)
-    except _Expired:
+        yield
+    except TimeoutError:
         raise RegexTimeoutError(pattern, TIMEOUT) from None
-    finally:
-        # ``None`` means the old handler wasn't installed from Python.
-        signal.signal(signal.SIGALRM, signal.SIG_DFL if previous is None else previous)
-
-
-def _guarded(pattern: str, call: Callable[[], _T]) -> _T:
-    with _time_limit(pattern):
-        return call()
 
 
 @lru_cache(maxsize=4096)
@@ -135,6 +105,11 @@ def compile(pattern: str, flags: int = 0) -> "re.Pattern[str]":
     return cast("re.Pattern[str]", _engine.compile(pattern, flags))
 
 
+def _compiled(pattern: str, flags: int) -> Any:
+    """:func:`compile`, typed loosely so the ``regex``-only ``timeout`` kwarg checks."""
+    return compile(pattern, flags)
+
+
 def search(pattern: str, string: str, flags: int = 0) -> "re.Match[str] | None":
     """Search ``string`` for the first match of ``pattern``.
 
@@ -146,7 +121,11 @@ def search(pattern: str, string: str, flags: int = 0) -> "re.Match[str] | None":
     Returns:
         re.Match[str] | None: A match object, or None if there is no match.
     """
-    return _guarded(pattern, lambda: compile(pattern, flags).search(string))
+    with _translate_timeout(pattern):
+        return cast(
+            "re.Match[str] | None",
+            _compiled(pattern, flags).search(string, **_timeout_kwargs()),
+        )
 
 
 def findall(pattern: str, string: str, flags: int = 0) -> Any:
@@ -160,7 +139,8 @@ def findall(pattern: str, string: str, flags: int = 0) -> Any:
     Returns:
         Any: A list of matches (strings or tuples of groups).
     """
-    return _guarded(pattern, lambda: compile(pattern, flags).findall(string))
+    with _translate_timeout(pattern):
+        return _compiled(pattern, flags).findall(string, **_timeout_kwargs())
 
 
 def finditer(pattern: str, string: str, flags: int = 0) -> Any:
@@ -173,12 +153,15 @@ def finditer(pattern: str, string: str, flags: int = 0) -> Any:
 
     Returns:
         Any: An iterator over ``re.Match`` objects (or the active engine's
-            equivalent). Matches are collected eagerly so the time limit
-            covers the whole scan.
+            equivalent). When the time limit is enforced, matches are collected
+            eagerly so a timeout is raised (and translated) here rather than
+            mid-iteration in the caller.
     """
-    # Matching is lazy, so drain the iterator inside the time limit.
-    matches = _guarded(pattern, lambda: list(compile(pattern, flags).finditer(string)))
-    return iter(matches)
+    kwargs = _timeout_kwargs()
+    if not kwargs:
+        return compile(pattern, flags).finditer(string)
+    with _translate_timeout(pattern):
+        return iter(list(_compiled(pattern, flags).finditer(string, **kwargs)))
 
 
 def split(pattern: str, string: str, maxsplit: int = 0, flags: int = 0) -> Any:
@@ -193,7 +176,8 @@ def split(pattern: str, string: str, maxsplit: int = 0, flags: int = 0) -> Any:
     Returns:
         Any: A list of substrings.
     """
-    return _guarded(pattern, lambda: compile(pattern, flags).split(string, maxsplit))
+    with _translate_timeout(pattern):
+        return _compiled(pattern, flags).split(string, maxsplit, **_timeout_kwargs())
 
 
 def sub(pattern: str, repl: str, string: str, count: int = 0, flags: int = 0) -> str:
@@ -209,4 +193,8 @@ def sub(pattern: str, repl: str, string: str, count: int = 0, flags: int = 0) ->
     Returns:
         str: The string with replacements applied.
     """
-    return _guarded(pattern, lambda: compile(pattern, flags).sub(repl, string, count))
+    with _translate_timeout(pattern):
+        return cast(
+            "str",
+            _compiled(pattern, flags).sub(repl, string, count, **_timeout_kwargs()),
+        )
