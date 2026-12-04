@@ -229,6 +229,52 @@ class TestBackendCascade(unittest.TestCase):
         # A missing file makes the backend raise; the cascade must see "".
         self.assertEqual(_safe_to_text(pdftotext, "/no/such/file.pdf"), "")
 
+    def test_warns_when_fallback_returns_invoice_without_line_items(self) -> None:
+        from invoice2data.extract.invoice_template import InvoiceTemplate
+        from invoice2data.input import pdfium
+
+        template = InvoiceTemplate(
+            {
+                "template_name": "synthetic.yml",
+                "keywords": ["Example Supplier"],
+                "exclude_keywords": [],
+                "input_module": "pdftotext",
+                "fields": {
+                    "invoice_number": r"Invoice (\d+)",
+                    "date": r"Date (\d{4}-\d{2}-\d{2})",
+                    "amount": r"Total (\d+\.\d{2})",
+                    "lines": {
+                        "parser": "lines",
+                        "start": r"Description {2}Amount",
+                        "end": "Total",
+                        "line": r"(?P<name>Widget) {2}(?P<price_unit>\d+\.\d{2})",
+                    },
+                },
+                "options": {"currency": "AUD", "date_formats": ["%Y-%m-%d"]},
+            }
+        )
+        invoice_text = (
+            "Example Supplier\nInvoice 1001\nDate 2026-11-01\n"
+            "Description Amount\nWidget 12.50\nTotal 12.50\n"
+        )
+        with (
+            mock.patch(
+                "invoice2data.api.is_available",
+                side_effect=lambda module: module is pdfium,
+            ),
+            mock.patch.object(pdfium, "to_text", return_value=invoice_text),
+            self.assertLogs("invoice2data.api", level="WARNING") as logs,
+        ):
+            result = extract_data("synthetic.pdf", templates=[template])
+
+        self.assertEqual(result["amount"], 12.50)
+        self.assertFalse(result.get("lines"))
+        self.assertIn(
+            "WARNING:invoice2data.api:Returning partial data for 'synthetic.pdf' "
+            "using template 'synthetic.yml' because no line items were extracted",
+            logs.output,
+        )
+
     def test_explicit_backend_bypasses_template_pin(self) -> None:
         from invoice2data.__main__ import extract_data
         from invoice2data.extract.loader import read_templates
