@@ -3,7 +3,7 @@
 import json
 
 import pytest
-import yaml  # type: ignore[import-untyped]
+import yaml
 
 from invoice2data.extract.excalibur import excalibur_to_camelot_yaml
 from invoice2data.extract.excalibur import excalibur_to_template

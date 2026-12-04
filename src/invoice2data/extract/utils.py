@@ -10,7 +10,8 @@ logger = getLogger(__name__)
 def _apply_grouping(settings: dict[str, Any], result: Any) -> Any | None:
     """Apply grouping to the extracted values."""
     if "group" in settings:
-        result = list(filter(None, result))
+        # Drop only missing values; a parsed 0 / 0.0 is a real amount.
+        result = [value for value in result if value is not None and value != ""]
         if result:
             if settings["group"] == "sum":
                 result = sum(result)
