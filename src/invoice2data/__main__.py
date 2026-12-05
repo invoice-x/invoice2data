@@ -581,12 +581,17 @@ def _process_and_move_copy(
     for key, value in kwargs.items():
         if isinstance(value, str):
             kwargs[key] = _sanitize_filename_part(value)
-    if copy:
-        new_filename = filename_format.format(**kwargs)
-        shutil.copyfile(filename, Path(copy) / new_filename)
-    if move:
-        new_filename = filename_format.format(**kwargs)
-        shutil.move(filename, str(Path(move) / new_filename))
+    for directory, transfer in ((copy, shutil.copyfile), (move, shutil.move)):
+        if directory:
+            destination = Path(directory) / filename_format.format(**kwargs)
+            if os.path.lexists(destination):
+                logger.warning(
+                    "Archive path %s already exists. Leaving %s in place.",
+                    destination,
+                    filename,
+                )
+                return
+            transfer(filename, str(destination))
 
 
 if __name__ == "__main__":

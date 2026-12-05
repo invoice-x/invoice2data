@@ -4,8 +4,11 @@ import json
 import os
 import shutil
 import unittest
+from pathlib import Path
 from typing import Any
 from xml.dom import minidom
+
+import pytest
 
 from invoice2data.__main__ import main  # Import main only
 from invoice2data.extract.loader import read_templates
@@ -487,6 +490,63 @@ class TestCLI(unittest.TestCase):
         # Required fields section is present + populated.
         for field in ("issuer", "date", "amount", "invoice_number"):
             self.assertIn(field, out)
+
+
+@pytest.mark.parametrize("option", ["--copy", "--move"])
+def test_archive_name_collision(
+    option: str, tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    """A duplicate archive name leaves both invoices recoverable and the batch running."""
+    archive = tmp_path / "archive"
+    archive.mkdir()
+    original = Path("tests/custom/basic.txt").read_bytes()
+    # Change the total without changing the invoice number used for archiving.
+    duplicate = original.replace(b"123.45", b"678.90")
+    distinct = original.replace(b"0999/", b"0777/")
+    first, second, third = (tmp_path / name for name in ("first", "second", "third"))
+    first.write_bytes(original)
+    second.write_bytes(duplicate)
+    third.write_bytes(distinct)
+    output = tmp_path / "results.json"
+
+    with pytest.raises(SystemExit) as result:
+        main(
+            [
+                option,
+                str(archive),
+                "--input-reader=text",
+                "--exclude-built-in-templates",
+                "--template-folder=tests/custom/templates",
+                "--filename-format={invoice_number}.pdf",
+                "--output-format=json",
+                "--output-name",
+                str(output),
+                str(first),
+                str(second),
+                str(third),
+            ]
+        )
+
+    assert result.value.code == 0
+    assert [row["amount"] for row in json.loads(output.read_text())] == [
+        123.45,
+        678.90,
+        123.45,
+    ]
+    occupied = archive / "0999_09_2022.pdf"
+    assert occupied.read_bytes() == original
+    assert second.read_bytes() == duplicate
+    assert (archive / "0777_09_2022.pdf").read_bytes() == distinct
+    if option == "--copy":
+        assert first.read_bytes() == original and third.read_bytes() == distinct
+    else:
+        assert not first.exists() and not third.exists()
+    assert any(
+        record.levelname == "WARNING"
+        and str(second) in record.getMessage()
+        and str(occupied) in record.getMessage()
+        for record in caplog.records
+    )
 
 
 if __name__ == "__main__":
