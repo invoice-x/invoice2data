@@ -79,6 +79,12 @@ Process a folder of invoices and copy renamed invoices to a new folder:
 invoice2data --copy new_folder folder_with_invoices/*.pdf
 ```
 
+If the generated archive name already exists, `--copy` and `--move` skip
+that transfer and warn with both paths. The archived and incoming invoices
+stay in place. The extraction stays in the output and the batch continues.
+Two processes writing to the same archive can still overwrite each other's
+files if both check the same name before either writes it.
+
 ## Debugging templates
 
 ```bash
