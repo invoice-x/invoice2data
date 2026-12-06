@@ -58,8 +58,12 @@ def extract(
 
         # Apply grouping to individual fields within table_data
         for field, field_settings in table.get("fields", {}).items():
-            if "group" in field_settings:
-                grouped_value = _apply_grouping(field_settings, table_data.get(field))
+            if "group" in field_settings and field in table_data:
+                # A single matching row is stored as a scalar, not a list.
+                values = table_data[field]
+                if not isinstance(values, list):
+                    values = [values]
+                grouped_value = _apply_grouping(field_settings, values)
                 if grouped_value is not None:
                     table_data[field] = grouped_value
 
