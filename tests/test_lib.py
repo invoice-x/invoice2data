@@ -275,6 +275,62 @@ class TestBackendCascade(unittest.TestCase):
             logs.output,
         )
 
+    def test_tax_rows_do_not_mask_missing_standard_product_lines(self) -> None:
+        from invoice2data.extract.invoice_template import InvoiceTemplate
+        from invoice2data.input import pdfium
+
+        product = {
+            "start": "Products",
+            "end": "Taxes",
+            "line": r"(?P<name>Widget) {2,}(?P<price_subtotal>[\d.]+)",
+            "types": {"price_subtotal": "float"},
+        }
+        first = "Supplier\nInvoice 7\nDate 2026-01-01\nProducts\nWidget 45.00\nTaxes\nVAT 9.00\nTotal 54.00"
+        for legacy in (False, True):
+            with self.subTest(legacy=legacy):
+                template = InvoiceTemplate(
+                    {
+                        "template_name": "supplier.yml",
+                        "keywords": ["Supplier"],
+                        "exclude_keywords": [],
+                        "options": {"date_formats": ["%Y-%m-%d"]},
+                        "fields": {
+                            "invoice_number": r"Invoice (\d+)",
+                            "date": r"Date ([\d-]+)",
+                            "amount": r"Total ([\d.]+)",
+                            "tax_lines": {
+                                "parser": "lines",
+                                "start": "Taxes",
+                                "end": "Total",
+                                "line": r"VAT (?P<amount>[\d.]+)",
+                                "types": {"amount": "float"},
+                            },
+                        },
+                    }
+                )
+                if legacy:
+                    template["lines"] = product
+                else:
+                    template["fields"]["lines"] = {"parser": "lines", **product}
+                with (
+                    mock.patch(
+                        "invoice2data.api._resolve_readers",
+                        return_value=[pdfium, pdftotext],
+                    ),
+                    mock.patch.object(pdfium, "to_text", return_value=first),
+                    mock.patch.object(
+                        pdftotext,
+                        "to_text",
+                        return_value=first.replace("Widget ", "Widget    "),
+                    ),
+                ):
+                    result = extract_data("supplier.pdf", templates=[template])
+                self.assertEqual(
+                    result.get("lines"), [{"name": "Widget", "price_subtotal": 45.0}]
+                )
+                self.assertEqual(result["tax_lines"], [{"amount": 9.0}])
+                self.assertEqual(result["amount"], 54.0)
+
     def test_explicit_backend_bypasses_template_pin(self) -> None:
         from invoice2data.__main__ import extract_data
         from invoice2data.extract.loader import read_templates

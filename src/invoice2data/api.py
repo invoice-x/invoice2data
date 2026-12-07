@@ -363,16 +363,20 @@ def _line_items_missing(template: InvoiceTemplate, output: dict[str, Any]) -> bo
         output (dict[str, Any]): The extracted fields.
 
     Returns:
-        bool: True if the template declares a ``lines``/``tables`` block (or a
-            ``parser: lines`` field) but no non-empty list field was produced.
+        bool: True if declared standard product lines are empty, or if a
+            template declaring other tables has no populated list.
     """
-    declares = (
-        "lines" in template
-        or "tables" in template
-        or any(
-            isinstance(field, dict) and field.get("parser") in ("lines", "tables")
-            for field in template.get("fields", {}).values()
-        )
+    fields = template.get("fields", {})
+    lines = fields.get("lines")
+    if "lines" in template or (
+        isinstance(lines, dict) and lines.get("parser") == "lines"
+    ):
+        rows = output.get("lines")
+        return not (isinstance(rows, list) and rows)
+
+    declares = "tables" in template or any(
+        isinstance(field, dict) and field.get("parser") in ("lines", "tables")
+        for field in fields.values()
     )
     if not declares:
         return False
