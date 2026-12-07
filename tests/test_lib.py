@@ -276,6 +276,11 @@ class TestBackendCascade(unittest.TestCase):
         )
 
     def test_tax_rows_do_not_mask_missing_standard_product_lines(self) -> None:
+        """A tax summary alone cannot satisfy a template that declares product lines.
+
+        For both modern and legacy declarations, automatic extraction should recover
+        the product from the next reader and return it with the invoice tax and total.
+        """
         from invoice2data.extract.invoice_template import InvoiceTemplate
         from invoice2data.input import pdfium
 
@@ -318,6 +323,8 @@ class TestBackendCascade(unittest.TestCase):
                         return_value=[pdfium, pdftotext],
                     ),
                     mock.patch.object(pdfium, "to_text", return_value=first),
+                    # Poppler preserves the column gap that the product regex needs.
+                    # Both readers can extract the VAT row.
                     mock.patch.object(
                         pdftotext,
                         "to_text",
