@@ -22,13 +22,13 @@
 | src/invoice2data/extract/\_regex.py                   |       64 |        0 |       14 |        0 |    100% |           |
 | src/invoice2data/extract/candidates.py                |       59 |        4 |       20 |        3 |     91% |90-91, 125-\>123, 159, 161 |
 | src/invoice2data/extract/excalibur.py                 |       35 |        0 |       10 |        0 |    100% |           |
-| src/invoice2data/extract/invoice\_template.py         |      267 |       18 |      134 |       17 |     91% |117, 149, 154, 223, 229, 281, 295, 332-\>316, 432, 441-442, 488-\>exit, 491-\>exit, 560-\>555, 567-\>566, 587, 596-597, 614-620, 647-648 |
+| src/invoice2data/extract/invoice\_template.py         |      267 |       17 |      134 |       16 |     91% |117, 149, 154, 223, 229, 295, 332-\>316, 432, 441-442, 488-\>exit, 491-\>exit, 560-\>555, 567-\>566, 587, 596-597, 614-620, 647-648 |
 | src/invoice2data/extract/labels.py                    |       33 |        0 |        6 |        0 |    100% |           |
 | src/invoice2data/extract/loader.py                    |      120 |        8 |       52 |        7 |     91% |76-80, 82-\>74, 118, 183-\>170, 226-230, 239-243, 249 |
 | src/invoice2data/extract/parsers/\_\_init\_\_.py      |        3 |        0 |        0 |        0 |    100% |           |
 | src/invoice2data/extract/parsers/\_\_interface\_\_.py |        0 |        0 |        0 |        0 |    100% |           |
-| src/invoice2data/extract/parsers/lines.py             |      159 |        3 |       92 |        9 |     95% |78, 121-\>138, 150-\>152, 165-\>167, 225-\>224, 256, 261, 420-\>417, 443-\>451 |
-| src/invoice2data/extract/parsers/records.py           |       13 |        0 |        8 |        0 |    100% |           |
+| src/invoice2data/extract/parsers/lines.py             |      162 |        3 |       94 |        9 |     95% |78, 121-\>138, 150-\>152, 165-\>167, 233-\>232, 264, 269, 428-\>425, 451-\>459 |
+| src/invoice2data/extract/parsers/records.py           |       14 |        0 |        8 |        0 |    100% |           |
 | src/invoice2data/extract/parsers/regex.py             |       81 |        6 |       42 |        4 |     92% |46-47, 53, 100-103, 122 |
 | src/invoice2data/extract/parsers/static.py            |        9 |        0 |        2 |        0 |    100% |           |
 | src/invoice2data/extract/plugins/\_\_init\_\_.py      |        0 |        0 |        0 |        0 |    100% |           |
@@ -104,7 +104,7 @@
 | tests/test\_page\_ranges.py                           |       84 |        0 |        0 |        0 |    100% |           |
 | tests/test\_pdf\_backends.py                          |       39 |        0 |        0 |        0 |    100% |           |
 | tests/test\_property.py                               |       69 |        2 |        0 |        0 |     97% |   117-118 |
-| tests/test\_record\_values.py                         |       24 |        1 |        0 |        0 |     96% |        11 |
+| tests/test\_record\_values.py                         |       37 |        1 |        0 |        0 |     97% |        17 |
 | tests/test\_regex\_cache.py                           |       16 |        0 |        0 |        0 |    100% |           |
 | tests/test\_regex\_engine.py                          |       16 |        0 |        0 |        0 |    100% |           |
 | tests/test\_regex\_timeout.py                         |       98 |        0 |        2 |        0 |    100% |           |
@@ -120,7 +120,7 @@
 | tests/test\_text\_cache.py                            |       39 |        0 |        0 |        0 |    100% |           |
 | tests/test\_unece\_uom.py                             |       45 |        0 |        0 |        0 |    100% |           |
 | tests/test\_validators.py                             |       28 |        0 |        0 |        0 |    100% |           |
-| **TOTAL**                                             | **5356** |  **201** | **1116** |  **128** | **95%** |           |
+| **TOTAL**                                             | **5373** |  **200** | **1118** |  **127** | **95%** |           |
 
 
 ## Setup coverage badge
