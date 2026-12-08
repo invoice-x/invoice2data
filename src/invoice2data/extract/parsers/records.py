@@ -35,6 +35,8 @@ def apply_static_and_defaults(
         for key, value in static.items():
             record[key] = value
         for key, value in defaults.items():
-            if not record.get(key):
+            current = record.get(key)
+            # Keep numeric zeros while retaining the fallback for other empty values.
+            if not current and type(current) not in (int, float):
                 record[key] = value
     return records
