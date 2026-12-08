@@ -1,7 +1,13 @@
 """Static values and defaults for record-producing extractors."""
 
+import json
+from pathlib import Path
 from typing import Any
 
+import pytest
+
+from invoice2data import extract_data
+from invoice2data.extract.loader import ordered_load
 from invoice2data.extract.parsers import lines
 from invoice2data.extract.parsers.records import apply_static_and_defaults
 
@@ -42,6 +48,41 @@ def test_legacy_record_value_aliases_work_in_modern_lines_parser() -> None:
     assert rows == [
         {"name": "Coffee", "qty": "2", "taxes": [{"amount": 9.0}]},
         {"name": "Shipping", "qty": 1, "taxes": [{"amount": 9.0}]},
+    ]
+
+
+@pytest.mark.parametrize(
+    ("options", "expected"),
+    [
+        ({"defaults": {"qty": 1}}, [0, 1, 2, -1]),
+        ({"types": {"qty": "float"}, "qty_default": "each"}, [0.0, "each", 2.0, -1.0]),
+        ({"static_qty": 0, "defaults": {"qty": 1}}, [0, 0, 0, 0]),
+        ({}, [0, 0, 2, -1]),
+    ],
+)
+def test_numeric_line_defaults(
+    tmp_path: Path, options: dict[str, Any], expected: list[Any]
+) -> None:
+    """Keep printed and static zeros while filling only blank quantities."""
+    invoice = tmp_path / "items.txt"
+    invoice.write_text("Shop\nItems\nA|0\nB|\nC|2\nD|-1\nTotal\n", encoding="utf-8")
+    rule = {
+        "parser": "lines",
+        "start": "Items",
+        "end": "Total",
+        "line": r"^(?P<name>\w+)\|(?P<qty>-?\d*)$",
+        "types": {"qty": "int"},
+        **options,
+    }
+    template = {
+        "template_name": "shop",
+        "keywords": ["Shop"],
+        "fields": {"lines": rule},
+        "required_fields": ["lines"],
+    }
+    result = extract_data(str(invoice), ordered_load(json.dumps([template])), "text")
+    assert result["lines"] == [
+        {"name": name, "qty": qty} for name, qty in zip("ABCD", expected, strict=True)
     ]
 
 

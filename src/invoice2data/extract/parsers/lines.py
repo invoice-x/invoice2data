@@ -176,9 +176,17 @@ def parse_block(  # noqa: RUF100 C901
     _apply_line_replace(settings, lines)
 
     types = settings.get("types", [])
+    defaults = settings.get("defaults") or {}
     for row in lines:
         for name in row:
             if name in types:
+                # Converting a blank to numeric zero would hide it from its default.
+                if (
+                    row[name] == ""
+                    and types[name] in ("int", "float")
+                    and (name in defaults or f"{name}_default" in settings)
+                ):
+                    continue
                 row[name] = template.coerce_type(row[name], types[name])
     return apply_static_and_defaults(lines, settings)
 
