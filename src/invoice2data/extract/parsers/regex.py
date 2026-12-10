@@ -141,10 +141,33 @@ def _apply_replace(settings: dict[str, Any], result: list[Any]) -> list[Any]:
 #: decimal separators (``.``, ``,``, whitespace, ``'``). Does NOT truncate
 #: large numbers: matches ``1234``, ``1234.56``, ``1.234,56``, ``1,234.56``,
 #: ``12123``, ``25.50``, ``-42`` in full. A sign written before a currency
-#: symbol (``-$1,716.96``) is kept and the symbol dropped. Locale-aware
-#: splitting into integer vs decimal is left to
+#: symbol (``-$1,716.96``) is kept and the symbol dropped. U+2019, the
+#: typographic ``'``, only counts in front of a group of three digits. A leading
+#: ``.`` or ``,`` is matched too; :func:`_is_leading_decimal` decides whether it
+#: stays. Locale-aware splitting into integer vs decimal is left to
 #: :func:`InvoiceTemplate.parse_number` downstream.
-_NUMBER_RE = r"([-+]?)(?:([^\w\s.,'+-])\s*)?(\d+(?:[.,\s']\d+)*)"
+_NUMBER_RE = r"([-+]?)(?:([^\w\s.,'+-])\s*)?([.,]?\d+(?:[.,\s']\d+|\u2019\d{3}(?!\d))*)"
+
+
+def _is_leading_decimal(before: str, number: str) -> bool:
+    """Tell a decimal separator (``$.50``) from other punctuation (``Rs.50``).
+
+    Args:
+        before (str): The text in front of ``number``.
+        number (str): A numeric token that starts with ``.`` or ``,``.
+
+    Returns:
+        bool: True if only digits follow the separator and it comes first, or
+            after a sign, a currency symbol or whitespace. After whitespace it
+            must not be the last point of a dot leader (``Total . . .50``).
+    """
+    if not number[1:].isdigit():
+        return False
+    if not before:
+        return True
+    if before[-1].isspace():
+        return not before.rstrip().endswith(".")
+    return before[-1] in "+-" or unicodedata.category(before[-1]) == "Sc"
 
 
 def _extract_number(value: Any) -> Any:
@@ -170,6 +193,8 @@ def _extract_number(value: Any) -> Any:
     # is a currency symbol; ``item-#5`` is not a negative amount.
     if symbol and unicodedata.category(symbol) != "Sc":
         sign = ""
+    if number[0] in ".," and not _is_leading_decimal(value[: match.start(3)], number):
+        sign, number = "", number[1:]
     return str(sign + number)
 
 

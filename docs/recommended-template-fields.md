@@ -172,7 +172,9 @@ For regex fields whose capture contains units or currency mixed with the
 number (e.g. `12123 Stk.`, `€25.50`, `4 Stück`), set `extract_number: true`
 to pluck the first numeric token before type coercion. Sign, thousands and
 decimal separators are preserved; parsing into `int`/`float` then proceeds
-locale-aware via `parse_number`.
+locale-aware via `parse_number`. An amount printed without its leading zero
+(`.50`, `$.50`, `-,50`) keeps its decimal separator, while the point of an
+abbreviation (`Rs.50`) is dropped.
 
 ```yaml
 fields:
