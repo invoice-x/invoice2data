@@ -74,7 +74,6 @@ fields:
           line_tax_percent: float
           amount_untaxed: float
           price_unit: float
-          price_unit: float
         line_tax_amount: float
 tables:
   - start: BTW type

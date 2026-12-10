@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: MIT
 issuer: Parkmobile
 fields:
-  amount: TOTAAL\s+[€] (\d+.\d{2}) #legacy layout
   amount: TOTAAL TE VOLDOEN\s+\d+[,]\d{2}\s+\d+[,]\d{2}\s+(\d+[,]\d{2})
   amount_untaxed: TOTAAL TE VOLDOEN\s+(\d+[,]\d{2})\s+
   invoice_number:
