@@ -38,9 +38,6 @@ fields:
     parser: static
     value: 17208286
 lines:
-    start: BTW type
-    end: (\d{2}-\d{2}-\d{4})\s+\d{2}.\d{2}.\d{2}
-    line: (?P<btwtype>\d)\s(?P<line_tax_percent>\d{2}.\d{2})\s+. (?P<amount_untaxed>\d+.\d{2})\s+. (?P<line_tax_amount>\d+.\d{2})
 # code below works, but without product
     start: BEDRAG
     end: TOTAAL\s

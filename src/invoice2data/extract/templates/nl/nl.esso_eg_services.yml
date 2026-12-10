@@ -31,9 +31,6 @@ fields:
     - (CONTANT)
     - (KAS):\s.\s\d+\.\d+
 lines:
-    start: BTW type
-    end: (\d{1,2}-\d{2}-\d{4})\s+\d{2}.\d{2}.\d{2}
-    line: (?P<btwtype>\d)\s(?P<line_tax_percent>\d{2}.\d{2})\s+. (?P<amount_untaxed>\d+.\d{2})\s+. (?P<line_tax_amount>\d+.\d{2})
     start: BEDRAG.?
     end: TOTAAL\s
     line: (?P<name>POMP.*) (?P<qty>\d+.\d{2})\s. .\s+€ (?P<price_unit>\d.\d{3})

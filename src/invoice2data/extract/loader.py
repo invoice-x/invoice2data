@@ -16,11 +16,9 @@ from typing import Any
 try:
     from yaml import CSafeLoader as SafeLoader
     from yaml import YAMLError
-    from yaml import load
 except ImportError:  # pragma: no cover
     from yaml import SafeLoader
     from yaml import YAMLError
-    from yaml import load
 
 from .invoice_template import InvoiceTemplate  # type: ignore[unused-ignore]
 
@@ -30,6 +28,61 @@ from .invoice_template import InvoiceTemplate  # type: ignore[unused-ignore]
 __all__ = ["ordered_load", "prepare_template", "read_templates"]
 
 logger = getLogger(__name__)
+
+
+class _DuplicateKeyLoader(SafeLoader):  # type: ignore[misc]
+    """SafeLoader that records duplicate mapping keys instead of dropping them silently.
+
+    YAML keeps only the last value for a repeated key, so a template that repeats
+    ``amount:`` as a fallback loses the first rule with no visible sign (#756).
+    Loading still keeps the last value; the duplicates are only reported.
+    """
+
+    def __init__(self, stream: str) -> None:
+        super().__init__(stream)
+        self.duplicates: list[tuple[Any, int]] = []
+
+
+def _record_duplicates(
+    loader: _DuplicateKeyLoader, node: Any, deep: bool = False
+) -> Any:
+    seen = set()
+    for key_node, _ in node.value:
+        key = loader.construct_object(key_node, deep=deep)
+        with contextlib.suppress(TypeError):  # unhashable keys: leave to PyYAML
+            if key in seen:
+                loader.duplicates.append((key, key_node.start_mark.line + 1))
+            seen.add(key)
+    return loader.construct_mapping(node, deep=deep)
+
+
+_DuplicateKeyLoader.add_constructor("tag:yaml.org,2002:map", _record_duplicates)
+
+
+def _load_yaml_warning_duplicates(text: str, name: str) -> Any:
+    """Parse YAML like ``yaml.safe_load`` and warn about each duplicate key.
+
+    Args:
+        text (str): The YAML document.
+        name (str): Template file name, for the warning.
+
+    Returns:
+        Any: The parsed document (last value wins for duplicate keys).
+    """
+    loader = _DuplicateKeyLoader(text)
+    try:
+        data = loader.get_single_data()
+    finally:
+        loader.dispose()
+    for key, line in loader.duplicates:
+        logger.warning(
+            "Template %s: duplicate key %r on line %d; YAML keeps only the last "
+            "value. Use a list if you want alternatives.",
+            name,
+            key,
+            line,
+        )
+    return data
 
 
 def ordered_load(
@@ -103,7 +156,7 @@ def _load_template_file(path: Path) -> Any:
     if name.endswith((".yaml", ".yml")):
         try:
             with path.open(encoding="utf-8") as f:
-                tpl = load(f.read(), Loader=SafeLoader)
+                tpl = _load_yaml_warning_duplicates(f.read(), name)
         except YAMLError as error:
             logger.warning("Failed to load %s template:\n%s", name, error)
             return None

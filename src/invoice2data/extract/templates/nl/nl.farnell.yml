@@ -56,7 +56,6 @@ lines:
     types:
       qty: float
       price_unit: float
-      price_subtotal: float
       netto_price: float
       price_subtotal: float
       btw_percent: float

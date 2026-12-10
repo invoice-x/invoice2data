@@ -23,9 +23,6 @@ fields:
   invoice_number: (\d{1,2}[.|-|\/]\d{2}[.|-|\/]\d{4})\s
   vat:
     parser: static
-    value: NL801014682B01
-  vat:
-    parser: static
     value: NL
   payment_method:
     - (?i)(American Express)
