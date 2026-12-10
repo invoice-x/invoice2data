@@ -67,7 +67,7 @@
             <a id="nextFileLink" class="nav" href="z_7ce52a8ab2c011a1_labels_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.17.5">coverage.py v7.17.5</a>,
-            created at 2026-12-08 21:21 +0000
+            created at 2026-12-10 19:21 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -306,7 +306,7 @@
     <p class="pln"><span class="n"><a id="t222" href="#t222">222</a></span><span class="t">            <span class="com"># keep as a runtime TypeError (not asserting on hot path).</span>&nbsp;</span><span class="r"></span></p>
     <p class="mis show_mis"><span class="n"><a id="t223" href="#t223">223</a></span><span class="t">            <span class="key">raise</span> <span class="nam">TypeError</span><span class="op">(</span><span class="fst">f&quot;</span><span class="fst">parse_number expected str, got </span><span class="op">{</span><span class="nam">type</span><span class="op">(</span><span class="nam">value</span><span class="op">)</span><span class="op">.</span><span class="nam">__name__</span><span class="op">}</span><span class="fst">&quot;</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t224" href="#t224">224</a></span><span class="t">        <span class="com"># Early exit if no thousands separator or custom decimal separator is present</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t225" href="#t225">225</a></span><span class="t">        <span class="key">if</span> <span class="key">not</span> <span class="nam">_regex</span><span class="op">.</span><span class="nam">search</span><span class="op">(</span><span class="str">r&quot;[,.&#x27;\s]&quot;</span><span class="op">,</span> <span class="nam">value</span><span class="op">)</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t225" href="#t225">225</a></span><span class="t">        <span class="key">if</span> <span class="key">not</span> <span class="nam">_regex</span><span class="op">.</span><span class="nam">search</span><span class="op">(</span><span class="str">r&quot;[,.&#x27;\u2019\s]&quot;</span><span class="op">,</span> <span class="nam">value</span><span class="op">)</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t226" href="#t226">226</a></span><span class="t">            <span class="key">return</span> <span class="nam">float</span><span class="op">(</span><span class="nam">value</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t227" href="#t227">227</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="par run show_par"><span class="n"><a id="t228" href="#t228">228</a></span><span class="t">        <span class="key">if</span> <span class="key">not</span> <span class="nam">isinstance</span><span class="op">(</span><span class="nam">self</span><span class="op">.</span><span class="nam">options</span><span class="op">[</span><span class="str">&quot;decimal_separator&quot;</span><span class="op">]</span><span class="op">,</span> <span class="nam">str</span><span class="op">)</span><span class="op">:</span>&nbsp;</span><span class="r"><span class="annotate short">228&#x202F;&#x219B;&#x202F;229</span><span class="annotate long">line 228 didn't jump to line 229 because the condition on line 228 was never true</span></span></p>
@@ -325,7 +325,7 @@
     <p class="pln"><span class="n"><a id="t241" href="#t241">241</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t242" href="#t242">242</a></span><span class="t">        <span class="com"># Remove all possible thousands separators</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t243" href="#t243">243</a></span><span class="t">        <span class="nam">amount_no_thousand_sep</span> <span class="op">=</span> <span class="nam">_regex</span><span class="op">.</span><span class="nam">sub</span><span class="op">(</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run run2"><span class="n"><a id="t244" href="#t244">244</a></span><span class="t">            <span class="str">r&quot;[\s&#x27;]&quot;</span><span class="op">,</span> <span class="str">&quot;&quot;</span><span class="op">,</span> <span class="nam">value</span><span class="op">.</span><span class="nam">replace</span><span class="op">(</span><span class="nam">thousands_separator</span><span class="op">,</span> <span class="str">&quot;&quot;</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t244" href="#t244">244</a></span><span class="t">            <span class="str">r&quot;[\s&#x27;\u2019]&quot;</span><span class="op">,</span> <span class="str">&quot;&quot;</span><span class="op">,</span> <span class="nam">value</span><span class="op">.</span><span class="nam">replace</span><span class="op">(</span><span class="nam">thousands_separator</span><span class="op">,</span> <span class="str">&quot;&quot;</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t245" href="#t245">245</a></span><span class="t">        <span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t246" href="#t246">246</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t247" href="#t247">247</a></span><span class="t">        <span class="com"># Replace the decimal separator with a dot</span>&nbsp;</span><span class="r"></span></p>
@@ -782,7 +782,7 @@
             <a class="nav" href="z_7ce52a8ab2c011a1_labels_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.17.5">coverage.py v7.17.5</a>,
-            created at 2026-12-08 21:21 +0000
+            created at 2026-12-10 19:21 +0000
         </p>
     </div>
 </footer>

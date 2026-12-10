@@ -29,7 +29,7 @@
 | src/invoice2data/extract/parsers/\_\_interface\_\_.py |        0 |        0 |        0 |        0 |    100% |           |
 | src/invoice2data/extract/parsers/lines.py             |      162 |        3 |       94 |        9 |     95% |78, 121-\>138, 150-\>152, 165-\>167, 233-\>232, 264, 269, 428-\>425, 451-\>459 |
 | src/invoice2data/extract/parsers/records.py           |       14 |        0 |        8 |        0 |    100% |           |
-| src/invoice2data/extract/parsers/regex.py             |       81 |        6 |       42 |        4 |     92% |46-47, 53, 100-103, 122 |
+| src/invoice2data/extract/parsers/regex.py             |       91 |        6 |       50 |        4 |     93% |46-47, 53, 100-103, 122 |
 | src/invoice2data/extract/parsers/static.py            |        9 |        0 |        2 |        0 |    100% |           |
 | src/invoice2data/extract/plugins/\_\_init\_\_.py      |        0 |        0 |        0 |        0 |    100% |           |
 | src/invoice2data/extract/plugins/\_\_interface\_\_.py |        0 |        0 |        0 |        0 |    100% |           |
@@ -88,7 +88,7 @@
 | tests/test\_issue\_544.py                             |       18 |        0 |        0 |        0 |    100% |           |
 | tests/test\_issue\_608.py                             |       34 |        0 |        0 |        0 |    100% |           |
 | tests/test\_issue\_618.py                             |       11 |        0 |        0 |        0 |    100% |           |
-| tests/test\_issue\_652.py                             |       79 |        1 |        2 |        0 |     99% |       161 |
+| tests/test\_issue\_652.py                             |      112 |        1 |        2 |        0 |     99% |       226 |
 | tests/test\_labels.py                                 |       51 |        0 |        4 |        0 |    100% |           |
 | tests/test\_lib.py                                    |      242 |       18 |       40 |        6 |     91% |36-37, 51, 73-75, 112-114, 146, 347, 362, 396-404, 448 |
 | tests/test\_lines\_alternatives.py                    |       42 |        0 |        0 |        0 |    100% |           |
@@ -103,7 +103,7 @@
 | tests/test\_paddleocr.py                              |       32 |        0 |        0 |        0 |    100% |           |
 | tests/test\_page\_ranges.py                           |       84 |        0 |        0 |        0 |    100% |           |
 | tests/test\_pdf\_backends.py                          |       39 |        0 |        0 |        0 |    100% |           |
-| tests/test\_property.py                               |       69 |        2 |        0 |        0 |     97% |   117-118 |
+| tests/test\_property.py                               |       73 |        2 |        0 |        0 |     97% |   124-125 |
 | tests/test\_record\_values.py                         |       37 |        1 |        0 |        0 |     97% |        17 |
 | tests/test\_regex\_cache.py                           |       16 |        0 |        0 |        0 |    100% |           |
 | tests/test\_regex\_engine.py                          |       16 |        0 |        0 |        0 |    100% |           |
@@ -120,7 +120,7 @@
 | tests/test\_text\_cache.py                            |       39 |        0 |        0 |        0 |    100% |           |
 | tests/test\_unece\_uom.py                             |       45 |        0 |        0 |        0 |    100% |           |
 | tests/test\_validators.py                             |       28 |        0 |        0 |        0 |    100% |           |
-| **TOTAL**                                             | **5373** |  **200** | **1118** |  **127** | **95%** |           |
+| **TOTAL**                                             | **5420** |  **200** | **1126** |  **127** | **95%** |           |
 
 
 ## Setup coverage badge
