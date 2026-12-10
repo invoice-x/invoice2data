@@ -24,7 +24,7 @@
 | src/invoice2data/extract/excalibur.py                 |       35 |        0 |       10 |        0 |    100% |           |
 | src/invoice2data/extract/invoice\_template.py         |      267 |       17 |      134 |       16 |     91% |117, 149, 154, 223, 229, 295, 332-\>316, 432, 441-442, 488-\>exit, 491-\>exit, 560-\>555, 567-\>566, 587, 596-597, 614-620, 647-648 |
 | src/invoice2data/extract/labels.py                    |       33 |        0 |        6 |        0 |    100% |           |
-| src/invoice2data/extract/loader.py                    |      120 |        8 |       52 |        7 |     91% |76-80, 82-\>74, 118, 183-\>170, 226-230, 239-243, 249 |
+| src/invoice2data/extract/loader.py                    |      141 |        8 |       58 |        7 |     92% |129-133, 135-\>127, 171, 236-\>223, 279-283, 292-296, 302 |
 | src/invoice2data/extract/parsers/\_\_init\_\_.py      |        3 |        0 |        0 |        0 |    100% |           |
 | src/invoice2data/extract/parsers/\_\_interface\_\_.py |        0 |        0 |        0 |        0 |    100% |           |
 | src/invoice2data/extract/parsers/lines.py             |      162 |        3 |       94 |        9 |     95% |78, 121-\>138, 150-\>152, 165-\>167, 233-\>232, 264, 269, 428-\>425, 451-\>459 |
@@ -94,7 +94,7 @@
 | tests/test\_lines\_alternatives.py                    |       42 |        0 |        0 |        0 |    100% |           |
 | tests/test\_lines\_replace.py                         |       20 |        1 |        0 |        0 |     95% |        12 |
 | tests/test\_loader.py                                 |      145 |        0 |        0 |        0 |    100% |           |
-| tests/test\_loader\_errors.py                         |       19 |        0 |        0 |        0 |    100% |           |
+| tests/test\_loader\_errors.py                         |       31 |        0 |        0 |        0 |    100% |           |
 | tests/test\_main.py                                   |        9 |        0 |        0 |        0 |    100% |           |
 | tests/test\_main\_helpers.py                          |       47 |        0 |        0 |        0 |    100% |           |
 | tests/test\_ocrmypdf.py                               |       30 |        0 |        0 |        0 |    100% |           |
@@ -120,7 +120,7 @@
 | tests/test\_text\_cache.py                            |       39 |        0 |        0 |        0 |    100% |           |
 | tests/test\_unece\_uom.py                             |       45 |        0 |        0 |        0 |    100% |           |
 | tests/test\_validators.py                             |       28 |        0 |        0 |        0 |    100% |           |
-| **TOTAL**                                             | **5420** |  **200** | **1126** |  **127** | **95%** |           |
+| **TOTAL**                                             | **5453** |  **200** | **1132** |  **127** | **95%** |           |
 
 
 ## Setup coverage badge
