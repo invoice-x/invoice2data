@@ -12,6 +12,8 @@ These tests also lock in the regex-truncation cases that the original PR
 review flagged.
 """
 
+import pytest
+
 from invoice2data.extract.invoice_template import InvoiceTemplate
 from invoice2data.extract.parsers import lines as lines_parser
 from invoice2data.extract.parsers import regex as regex_parser
@@ -94,6 +96,45 @@ def test_extract_number_ignores_hyphen_before_other_symbols() -> None:
     assert _extract_number("-(5.00)") == "5.00"
 
 
+def test_extract_number_keeps_leading_decimal_separator() -> None:
+    """An amount below one may be printed without the zero (``$.50``)."""
+    assert _extract_number(".50") == ".50"
+    assert _extract_number(",50 €") == ",50"
+    assert _extract_number("$.50") == ".50"
+    assert _extract_number("USD .50") == ".50"
+    assert _extract_number("-.50") == "-.50"
+    assert _extract_number("-$.50") == "-.50"
+    assert _extract_number("$-.50") == "-.50"
+
+
+def test_extract_number_ignores_point_that_is_not_a_decimal_separator() -> None:
+    """Abbreviations, dot leaders and stray points do not turn 50 into 0.50."""
+    assert _extract_number("Total.50") == "50"
+    assert _extract_number("Rs.50") == "50"
+    assert _extract_number("S/.50") == "50"
+    assert _extract_number("Total. 50") == "50"
+    assert _extract_number("Total ...50") == "50"
+    assert _extract_number("Total . . .50") == "50"
+
+
+def test_extract_number_ignores_point_before_a_grouped_number() -> None:
+    """A number that has its own separators does not start with a decimal one."""
+    assert _extract_number(".50.00") == "50.00"
+    assert _extract_number("-.1,234.50") == "1,234.50"
+    assert _extract_number(".1 234,50") == "1 234,50"
+
+
+def test_extract_number_keeps_typographic_apostrophe() -> None:
+    """Swiss amounts are also grouped with U+2019 instead of ``'``."""
+    assert _extract_number("CHF 1\u2019234.50") == "1\u2019234.50"
+    assert _extract_number("-1\u2019234\u2019567.00") == "-1\u2019234\u2019567.00"
+
+
+def test_extract_number_stops_at_apostrophe_that_is_not_a_separator() -> None:
+    assert _extract_number("6\u20192 ft") == "6"
+    assert _extract_number("Q1\u20192026") == "1"
+
+
 def test_extract_number_returns_input_on_no_digits() -> None:
     """No digits -> hand the value back unchanged.
 
@@ -142,6 +183,30 @@ def test_regex_parser_extract_number_negative_with_currency_symbol() -> None:
     text = "Balance -$1,716.96"
     result = regex_parser.parse(_TEMPLATE_STUB, "amount", settings, text)
     assert result == -1716.96
+
+
+@pytest.mark.parametrize(
+    ("decimal_separator", "printed", "expected"),
+    [
+        (".", "$.50", 0.5),
+        (".", "-.50", -0.5),
+        (".", ".500", 0.5),
+        (".", ",500", 500.0),
+        (".", "1\u2019234.50", 1234.5),
+        (",", ",50 €", 0.5),
+        (",", ".500", 500.0),
+        (",", "1\u2019234,50", 1234.5),
+    ],
+)
+def test_regex_parser_extract_number_decimal_separator(
+    decimal_separator: str, printed: str, expected: float
+) -> None:
+    """The template decides whether a leading separator is the decimal one."""
+    options = {**_TEMPLATE_STUB.options, "decimal_separator": decimal_separator}
+    template = InvoiceTemplate({**_TEMPLATE_STUB, "options": options})
+    settings = {"regex": r"Total (.+)", "type": "float", "extract_number": True}
+    result = regex_parser.parse(template, "amount", settings, f"Total {printed}")
+    assert result == expected
 
 
 def test_regex_parser_extract_number_off_by_default() -> None:

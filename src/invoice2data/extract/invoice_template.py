@@ -222,7 +222,7 @@ class InvoiceTemplate(OrderedDictType[str, Any]):
             # keep as a runtime TypeError (not asserting on hot path).
             raise TypeError(f"parse_number expected str, got {type(value).__name__}")
         # Early exit if no thousands separator or custom decimal separator is present
-        if not _regex.search(r"[,.'\s]", value):
+        if not _regex.search(r"[,.'\u2019\s]", value):
             return float(value)
 
         if not isinstance(self.options["decimal_separator"], str):
@@ -241,7 +241,7 @@ class InvoiceTemplate(OrderedDictType[str, Any]):
 
         # Remove all possible thousands separators
         amount_no_thousand_sep = _regex.sub(
-            r"[\s']", "", value.replace(thousands_separator, "")
+            r"[\s'\u2019]", "", value.replace(thousands_separator, "")
         )
 
         # Replace the decimal separator with a dot
