@@ -102,6 +102,13 @@ def test_parse_number_strips_space_thousands_separator() -> None:
     assert tpl.parse_number("12 500") == 12500.0
 
 
+@pytest.mark.parametrize("apostrophe", ["'", "\u2019"])
+def test_parse_number_strips_apostrophe_thousands_separator(apostrophe: str) -> None:
+    """Swiss amounts, with the ASCII or the typographic apostrophe."""
+    assert _tpl().parse_number(f"12{apostrophe}500") == 12500.0
+    assert _tpl().parse_number(f"1{apostrophe}234.50") == 1234.5
+
+
 # --------------------------------------------------------------------------- #
 # parse_date                                                                  #
 # --------------------------------------------------------------------------- #
