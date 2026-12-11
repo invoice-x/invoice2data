@@ -128,3 +128,51 @@ def test_apply_tax_to_lines_noop_without_codes_single_rate_still_applies() -> No
     _apply_tax_to_lines(output)
     assert output["lines"][0]["line_tax_percent"] == 21.0
     assert output["lines"][0]["line_tax_amount"] == 21.0
+
+
+def test_zero_rated_goods_block_fallback_but_keep_code_matches() -> None:
+    """A mixed-rate credit preserves the code match and leaves uncoded rows alone."""
+    # The blank codes do not identify which credit belongs to the zero-rated subtotal.
+    output: dict[str, Any] = {
+        "lines": [
+            {"price_subtotal": -15},
+            {"price_subtotal": -25, "line_tax_code": ""},
+            {"price_subtotal": -100, "line_tax_code": "A"},
+        ],
+        "tax_lines": [
+            {"line_tax_percent": 20, "price_subtotal": -100, "line_tax_code": "A"},
+            {"line_tax_percent": 0, "price_subtotal": -40, "line_tax_code": ""},
+        ],
+    }
+    _apply_tax_to_lines(output)
+    assert output["lines"] == [
+        {"price_subtotal": -15},
+        {"price_subtotal": -25, "line_tax_code": ""},
+        {
+            "price_subtotal": -100,
+            "line_tax_code": "A",
+            "line_tax_percent": 20,
+            "line_tax_amount": -20,
+        },
+    ]
+
+
+def test_unmatched_code_with_explicit_zero_tax_skips_single_rate() -> None:
+    """An unmatched code keeps its captured tax while a blank code gets the fallback."""
+    output: dict[str, Any] = {
+        "lines": [
+            {"price_subtotal": 40, "line_tax_code": 0, "line_tax_amount": 0},
+            {"price_subtotal": 100, "line_tax_code": ""},
+        ],
+        "tax_lines": [{"line_tax_percent": 20, "price_subtotal": 100}],
+    }
+    _apply_tax_to_lines(output)
+    assert output["lines"] == [
+        {"price_subtotal": 40, "line_tax_code": 0, "line_tax_amount": 0},
+        {
+            "price_subtotal": 100,
+            "line_tax_code": "",
+            "line_tax_percent": 20,
+            "line_tax_amount": 20,
+        },
+    ]
