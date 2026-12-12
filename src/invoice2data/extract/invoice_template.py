@@ -497,23 +497,27 @@ def _single_active_rate(tax_lines: list[Any]) -> Any:
 
     A row counts as "active" when its ``line_tax_percent`` is non-zero and it has
     a non-zero ``price_subtotal`` or ``line_tax_amount`` (goods were taxed at that
-    rate). With exactly one distinct active rate the summary is unambiguous; with
-    zero or several active rates the rate cannot be assigned to a line safely.
+    rate). A nonzero subtotal at 0% also rules out a blanket rate because
+    some goods are exempt. Empty summary rows do not affect the decision.
 
     Args:
         tax_lines (list[Any]): The ``tax_lines`` summary rows.
 
     Returns:
-        Any: The single active rate, or ``None`` when zero/several are present.
+        Any: The single applicable rate, or ``None`` when it cannot be inferred.
     """
     rates: dict[float, Any] = {}
     for row in tax_lines:
         if not isinstance(row, dict):
             continue
         percent = _to_float(row.get("line_tax_percent"))
-        if not percent:
+        if percent is None:
             continue
         subtotal = _to_float(row.get("price_subtotal")) or 0.0
+        if percent == 0:
+            if subtotal:
+                return None
+            continue
         amount = _to_float(row.get("line_tax_amount")) or 0.0
         if subtotal or amount:
             rates[percent] = row["line_tax_percent"]
@@ -531,8 +535,7 @@ def _apply_tax_to_lines(output: dict[str, Any]) -> None:
        receipt's "BTW type" column) and the ``tax_lines`` summary maps that code
        to a ``line_tax_percent``, copy the rate onto each matching line.
     2. **Single rate** — when the summary has exactly one active (non-zero) tax
-       rate, apply it to every line that still lacks a rate. Mixed-rate summaries
-       are left untouched (ambiguous; use the ``tax_lines`` global adjustment).
+       rate and no goods at 0%, apply it to uncoded lines that lack a rate.
 
     In both cases ``line_tax_amount`` is computed from ``price_subtotal`` when
     available.
@@ -549,23 +552,17 @@ def _apply_tax_to_lines(output: dict[str, Any]) -> None:
         str(row["line_tax_code"]): row["line_tax_percent"]
         for row in tax_lines
         if isinstance(row, dict)
-        and "line_tax_code" in row
+        and row.get("line_tax_code") not in (None, "")
         and "line_tax_percent" in row
     }
+    single_rate = _single_active_rate(tax_lines)
     for line in lines:
         if not isinstance(line, dict) or "line_tax_percent" in line:
             continue
-        if "line_tax_code" in line:
-            percent = rate_by_code.get(str(line["line_tax_code"]))
-            if percent is not None:
-                _set_line_rate(line, percent)
-
-    single_rate = _single_active_rate(tax_lines)
-    if single_rate is None:
-        return
-    for line in lines:
-        if isinstance(line, dict) and "line_tax_percent" not in line:
-            _set_line_rate(line, single_rate)
+        code = line.get("line_tax_code")
+        percent = single_rate if code in (None, "") else rate_by_code.get(str(code))
+        if percent is not None:
+            _set_line_rate(line, percent)
 
 
 def _compute_line_tax(output: dict[str, Any]) -> None:

@@ -614,8 +614,8 @@ summary at the bottom (`1 → 9%`, `2 → 21%`). Capture the code on the line as
 `line_tax_code` and on the matching summary row as `line_tax_code` +
 `line_tax_percent`, and invoice2data joins them automatically: each line's rate
 is filled in from the summary, and `line_tax_amount` is computed from
-`price_subtotal` when both are present. Lines that already carry a
-`line_tax_percent`, and lines without a code, are left untouched.
+`price_subtotal` when both are present. An existing `line_tax_percent` or
+`line_tax_amount` keeps its extracted value.
 
 ```yaml
   lines:
@@ -634,11 +634,13 @@ is filled in from the summary, and `line_tax_amount` is computed from
       line_tax_percent: float
 ```
 
-When the lines carry no code but the summary has only **one** active (non-zero)
-tax rate, that rate is applied to every line automatically — no code column is
-needed. Summaries with several active rates are left untouched (which line is at
-which rate is ambiguous): return the whole breakdown in `tax_lines` and let the
-accounting software post a single global tax-adjustment line.
+For a product without a tax code, invoice2data can infer a rate from the
+extracted summary when it shows one active nonzero rate. A 0% row with a
+nonzero subtotal prevents that inference. A 0% placeholder with a zero
+subtotal still permits it. Use `float` for fractional tax subtotals so a
+value such as 0.75 survives extraction. A product with an unmatched code
+keeps its extracted tax fields. Use the breakdown in `tax_lines` for a
+global tax adjustment when the per-product rates are unknown.
 
 ## Example of template using most options
 ```yaml
