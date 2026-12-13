@@ -202,9 +202,11 @@ def suggested_template(text: str) -> dict[str, Any]:
             continue
         fields[field] = _labeled_field(match)
     issuer = _guess_issuer(text)
+    # Match the sampled name literally and keep ordinary spaces readable in YAML.
+    keyword = re.escape(issuer).replace(r"\ ", " ")
     return {
         "issuer": issuer,
-        "keywords": [issuer] if issuer else [],
+        "keywords": [keyword] if keyword else [],
         "fields": fields,
     }
 

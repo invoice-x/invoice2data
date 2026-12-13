@@ -1,5 +1,8 @@
+import json
 import re
+from pathlib import Path
 
+import pytest
 import yaml
 from click.testing import CliRunner
 
@@ -87,3 +90,58 @@ def test_cli_new_template_writes_yaml(tmp_path) -> None:  # type: ignore[no-unty
     loaded = yaml.safe_load(out.read_text(encoding="utf-8"))
     assert loaded["issuer"] == "ACME Corp"
     assert "amount" in loaded["fields"]
+
+
+@pytest.mark.parametrize(
+    ("issuer", "neighbor"),
+    [("Fen (West) Ltd", "Fen West Ltd"), ("A.B Supply", "AXB Supply")],
+)
+def test_cli_draft_matches_literal_supplier(
+    tmp_path: Path, issuer: str, neighbor: str
+) -> None:
+    """The saved draft matches the sampled supplier and rejects a similar name."""
+    templates = tmp_path / "templates"
+    templates.mkdir()
+    sample = tmp_path / "sample.txt"
+    other = tmp_path / "other.txt"
+    sample.write_text(SAMPLE.replace("ACME Corp", issuer), encoding="utf-8")
+    other.write_text(
+        SAMPLE.replace("ACME Corp", neighbor).replace("INV-42", "INV-43"),
+        encoding="utf-8",
+    )
+    runner = CliRunner()
+    drafted = runner.invoke(
+        main,
+        [
+            "--input-reader",
+            "text",
+            "--new-template",
+            str(sample),
+            "--template-out",
+            str(templates / "draft.yml"),
+        ],
+        input="y\n",
+    )
+    assert drafted.exit_code == 0, drafted.output
+    output = tmp_path / "invoices.json"
+    extracted = runner.invoke(
+        main,
+        [
+            "--input-reader",
+            "text",
+            "--template-folder",
+            str(templates),
+            "--exclude-built-in-templates",
+            "--output-format",
+            "json",
+            "--output-name",
+            str(output),
+            str(sample),
+            str(other),
+        ],
+    )
+    assert extracted.exit_code == 0, extracted.output
+    rows = json.loads(output.read_text(encoding="utf-8"))
+    assert [(row["invoice_number"], row["issuer"]) for row in rows] == [
+        ("INV-42", issuer)
+    ]
