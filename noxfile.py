@@ -14,6 +14,8 @@ nox.options.default_venv_backend = "uv"
 
 package = "invoice2data"
 python_versions = ["3.13", "3.12", "3.11"]
+# Newest CPythons: tested, but tooling sessions stay on python_versions[0].
+test_versions = ["3.15", "3.14", *python_versions]
 nox.needs_version = ">= 2021.6.6"
 nox.options.sessions = [
     "pre-commit",
@@ -204,30 +206,27 @@ def ty(session: nox.Session) -> None:
     session.run("ty", "check", *args)
 
 
-@nox.session(python=python_versions)
+@nox.session(python=test_versions)
 def tests(session: nox.Session) -> None:
     """Run the test suite."""
+    extras = [
+        "googlevision",
+        "ocr",
+        "ocrmypdf",
+        "pdfminer-six",
+        "pdfplumber",
+        "ai",
+        "dateparser",
+    ]
+    if session.python == "3.15":
+        # ocrmypdf -> pi-heif publishes no cp315 wheels yet; its tests skip.
+        extras.remove("ocrmypdf")
     session.run(
         "uv",
         "sync",
         "--group",
         "dev",
-        # "--group",
-        # "lint",
-        "--extra",
-        "googlevision",
-        "--extra",
-        "ocr",
-        "--extra",
-        "ocrmypdf",
-        "--extra",
-        "pdfminer-six",
-        "--extra",
-        "pdfplumber",
-        "--extra",
-        "ai",
-        "--extra",
-        "dateparser",
+        *(arg for extra in extras for arg in ("--extra", extra)),
         env={"UV_PROJECT_ENVIRONMENT": session.virtualenv.location},
     )
     session.run(

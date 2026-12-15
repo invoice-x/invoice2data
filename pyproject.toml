@@ -29,6 +29,8 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Topic :: Office/Business :: Financial",
     "Topic :: Office/Business :: Financial :: Accounting",
     "Environment :: Console",
@@ -87,7 +89,12 @@ camelot = ["camelot-py >= 1.0"]
 dateparser = ["dateparser >= 1.2.0"]
 defusedxml = ["defusedxml >= 0.7.1"]
 doctr = ["python-doctr[torch] >= 0.8"]
-paddleocr = ["paddleocr >= 2.7", "paddlepaddle >= 2.5", "pypdfium2 >= 4"]
+# paddlepaddle publishes no wheels past CPython 3.13 yet.
+paddleocr = [
+    "paddleocr >= 2.7; python_version < '3.14'",
+    "paddlepaddle >= 2.5; python_version < '3.14'",
+    "pypdfium2 >= 4",
+]
 googlevision = [
     "google-cloud-storage >= 2.18",
     "google-cloud-vision >= 3.8",
@@ -103,6 +110,9 @@ pdfoxide = ["pdf-oxide >= 0.3"]
 pdfplumber = ["pdfplumber >= 0.11.4, < 0.12"]
 
 [tool.uv]
+# Lock-only floors: without them the resolver backtracks to paddleocr 2.x and
+# ocrmypdf 14 (pikepdf 9, no cp314 wheels). Not part of the published metadata.
+constraint-dependencies = ["paddleocr>=3.4", "ocrmypdf>=16"]
 package = true
 # Published camelot-py requires pdfminer-six>=20240706, but pdfplumber==0.11.4
 # and the `pdfminer-six` extra both hard-pin pdfminer.six==20231228 — a genuine
@@ -134,7 +144,7 @@ invoice2data = "invoice2data.__main__:main"
 [tool.cibuildwheel]
 # Build mypyc-compiled CPython wheels (requires-python>=3.11 is honoured
 # automatically). Skip PyPy (already JIT-compiled) and musllinux.
-build = "cp311-* cp312-* cp313-*"
+build = "cp311-* cp312-* cp313-* cp314-* cp315-*"
 skip = "pp* *-musllinux*"
 build-frontend = "build"
 environment = { INVOICE2DATA_COMPILE_MYPYC = "1" }
