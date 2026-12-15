@@ -7,6 +7,8 @@ migrate.
 ## Python support
 
 - 1.0 requires **Python 3.10+** (3.8 and 3.9 were dropped in the 0.4.x line).
+  Since 1.4.0 the minimum is **Python 3.11** (3.10 reached end of life in
+  October 2026).
 - Raising the floor to **3.11** is planned for a later release, not 1.0.
 
 ## Deprecations (still work in 1.0, removed in a future major)
@@ -200,7 +202,7 @@ be revisited later — **feedback welcome** on the tracker before any change.
   `INVOICE2DATA_COMPILE_MYPYC=1`): the 5 leaf hot modules (`extract/utils`,
   `_regex`, `parsers/regex`, `parsers/lines`, `plugins/tables`) compile to
   native code; the published wheels ship the compiled binaries via
-  cibuildwheel for Linux/macOS/Windows × Python 3.10–3.13. The sdist stays
+  cibuildwheel for Linux/macOS/Windows × Python 3.11–3.13. The sdist stays
   pure-Python.
 - **CLI quality-of-life (issue #608)**: `--no-color` (also honours `NO_COLOR`),
   `--debug-optimized-str`, `--in-automation` (one-JSON-per-line logging),
