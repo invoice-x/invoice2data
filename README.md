@@ -15,7 +15,7 @@
 | src/invoice2data/ai/providers/openai\_compatible.py   |       28 |        1 |        4 |        2 |     91% |75, 93-\>95 |
 | src/invoice2data/ai/schema\_json.py                   |       13 |        0 |        2 |        0 |    100% |           |
 | src/invoice2data/ai/template\_generator.py            |       42 |        3 |       16 |        3 |     90% |76, 83, 134 |
-| src/invoice2data/api.py                               |      182 |       15 |       76 |       10 |     89% |159-\>164, 192, 282-283, 302-\>301, 304, 468-\>470, 493-501, 518-\>516, 520, 536-\>exit, 545 |
+| src/invoice2data/api.py                               |      182 |        6 |       76 |        7 |     95% |159-\>164, 282-283, 304, 499, 518-\>516, 520, 536-\>exit, 545 |
 | src/invoice2data/exceptions.py                        |       23 |        0 |        4 |        1 |     96% |   41-\>43 |
 | src/invoice2data/extract/\_\_init\_\_.py              |        0 |        0 |        0 |        0 |    100% |           |
 | src/invoice2data/extract/\_dates.py                   |       42 |        2 |       10 |        0 |     96% |     34-35 |
@@ -47,7 +47,7 @@
 | src/invoice2data/input/doctr.py                       |       32 |        0 |        6 |        0 |    100% |           |
 | src/invoice2data/input/gvision.py                     |       55 |        7 |       12 |        4 |     84% |28-29, 62-66, 70, 73, 124 |
 | src/invoice2data/input/hotpdf.py                      |       12 |        0 |        0 |        0 |    100% |           |
-| src/invoice2data/input/ocrmypdf.py                    |       54 |        7 |       14 |        5 |     79% |74-\>77, 81-87, 117-\>119, 121-\>132, 145-146 |
+| src/invoice2data/input/ocrmypdf.py                    |       54 |        3 |       14 |        4 |     90% |74-\>77, 87, 121-\>132, 145-146 |
 | src/invoice2data/input/paddleocr.py                   |       38 |        6 |        6 |        0 |     86% | 32, 66-72 |
 | src/invoice2data/input/pdfium.py                      |       41 |        0 |        8 |        0 |    100% |           |
 | src/invoice2data/input/pdfminer\_wrapper.py           |       30 |        0 |        2 |        0 |    100% |           |
@@ -67,7 +67,7 @@
 | tests/test\_area\_extraction.py                       |       44 |        0 |        0 |        0 |    100% |           |
 | tests/test\_camelot.py                                |       83 |        6 |        2 |        1 |     92% |   180-188 |
 | tests/test\_candidates.py                             |       48 |        0 |        2 |        0 |    100% |           |
-| tests/test\_cli.py                                    |      280 |       33 |       68 |        6 |     86% |26, 63-\>62, 157, 186, 213, 386, 396-419, 427-458, 553 |
+| tests/test\_cli.py                                    |      280 |        8 |       68 |        9 |     95% |66-\>65, 160, 189, 216, 389, 421, 455, 461, 556 |
 | tests/test\_cli\_logging.py                           |       33 |        0 |        0 |        0 |    100% |           |
 | tests/test\_cross\_page\_lines.py                     |       37 |        0 |        0 |        0 |    100% |           |
 | tests/test\_csv\_output.py                            |       47 |        0 |        0 |        0 |    100% |           |
@@ -120,7 +120,7 @@
 | tests/test\_text\_cache.py                            |       39 |        0 |        0 |        0 |    100% |           |
 | tests/test\_unece\_uom.py                             |       45 |        0 |        0 |        0 |    100% |           |
 | tests/test\_validators.py                             |       28 |        0 |        0 |        0 |    100% |           |
-| **TOTAL**                                             | **5499** |  **200** | **1128** |  **124** | **95%** |           |
+| **TOTAL**                                             | **5499** |  **162** | **1128** |  **123** | **96%** |           |
 
 
 ## Setup coverage badge
