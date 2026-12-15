@@ -7,6 +7,7 @@ import contextlib
 import json
 import os
 from collections.abc import Callable
+from copy import deepcopy
 from functools import lru_cache
 from logging import getLogger
 from pathlib import Path
@@ -59,12 +60,13 @@ def _record_duplicates(
 _DuplicateKeyLoader.add_constructor("tag:yaml.org,2002:map", _record_duplicates)
 
 
-def _load_yaml_warning_duplicates(text: str, name: str) -> Any:
+def _load_yaml_warning_duplicates(text: str, name: str, *, warn: bool = True) -> Any:
     """Parse YAML like ``yaml.safe_load`` and warn about each duplicate key.
 
     Args:
         text (str): The YAML document.
         name (str): Template file name, for the warning.
+        warn (bool): Report duplicate keys on the initial parse.
 
     Returns:
         Any: The parsed document (last value wins for duplicate keys).
@@ -74,7 +76,7 @@ def _load_yaml_warning_duplicates(text: str, name: str) -> Any:
         data = loader.get_single_data()
     finally:
         loader.dispose()
-    for key, line in loader.duplicates:
+    for key, line in loader.duplicates if warn else ():
         logger.warning(
             "Template %s: duplicate key %r on line %d; YAML keeps only the last "
             "value. Use a list if you want alternatives.",
@@ -138,37 +140,22 @@ def ordered_load(
     return output
 
 
-def _load_template_file(path: Path) -> Any:
-    """Read + parse a single template file, or return ``None`` on any issue.
-
-    Extracted from :func:`read_templates` to keep it under ruff's C901
-    complexity ceiling. Handles the three ways a template file can be
-    unusable -- unknown extension, parser error, empty/non-mapping content --
-    with a warning per case so template authors can see what got dropped.
-
-    Args:
-        path (Path): Full path to the template file.
-
-    Returns:
-        Any: The parsed mapping, or ``None`` if the file was skipped.
-    """
-    name = path.name
+def _parse_template_source(
+    name: str, source: str, *, warn_duplicates: bool = True
+) -> InvoiceTemplate | None:
+    """Parse and prepare one JSON or YAML template from its original text."""
     if name.endswith((".yaml", ".yml")):
         try:
-            with path.open(encoding="utf-8") as f:
-                tpl = _load_yaml_warning_duplicates(f.read(), name)
+            tpl = _load_yaml_warning_duplicates(source, name, warn=warn_duplicates)
         except YAMLError as error:
             logger.warning("Failed to load %s template:\n%s", name, error)
             return None
-    elif name.endswith(".json"):
+    else:
         try:
-            with path.open(encoding="utf-8") as f:
-                tpl = json.loads(f.read())
+            tpl = json.loads(source)
         except ValueError as error:
             logger.warning("json Loader Failed to load %s template:\n%s", name, error)
             return None
-    else:
-        return None
     if tpl is None:
         logger.warning("Skipping empty template: %s", name)
         return None
@@ -181,7 +168,9 @@ def _load_template_file(path: Path) -> Any:
             type(tpl).__name__,
         )
         return None
-    return tpl
+    tpl["template_name"] = name
+    prepared = prepare_template(tpl)
+    return InvoiceTemplate(prepared) if prepared else None
 
 
 def _folder_signature(folder: str) -> tuple[tuple[str, int], ...]:
@@ -211,30 +200,28 @@ def _folder_signature(folder: str) -> tuple[tuple[str, int], ...]:
 @lru_cache(maxsize=8)
 def _read_templates_cached(
     folder: str, _signature: tuple[tuple[str, int], ...]
-) -> tuple[InvoiceTemplate, ...]:
+) -> tuple[tuple[InvoiceTemplate, str], ...]:
     """Actual template-loading work; keyed by folder + folder-signature.
 
-    Returns an immutable tuple so a caller mutating the sequence can't corrupt
-    a peer's cached view; :func:`read_templates` converts to a fresh ``list``
-    on the way out.
+    Keep each parsed definition and the exact source used to create it.
     """
-    output: list[InvoiceTemplate] = []
+    output: list[tuple[InvoiceTemplate, str]] = []
     for path, _subdirs, files in os.walk(folder):
         for name in sorted(files):
-            tpl = _load_template_file(Path(path) / name)
-            if not isinstance(tpl, dict):
-                # `_load_template_file` returned None for parse errors, empty
-                # files, or non-mapping content -- all logged there.
-                logger.debug(
-                    "Skipping %s: template must be a mapping, got %s",
-                    name,
-                    type(tpl).__name__,
+            if not name.endswith((".yaml", ".yml", ".json")):
+                continue
+            try:
+                source = (Path(path) / name).read_text(encoding="utf-8")
+            except UnicodeDecodeError as error:
+                if not name.endswith(".json"):
+                    raise
+                logger.warning(
+                    "json Loader Failed to load %s template:\n%s", name, error
                 )
                 continue
-            tpl["template_name"] = name
-            tpl = prepare_template(tpl)
-            if tpl:
-                output.append(InvoiceTemplate(tpl))
+            template = _parse_template_source(name, source)
+            if template is not None:
+                output.append((template, source))
     logger.info("Loaded %d templates from %s", len(output), folder)
     return tuple(output)
 
@@ -244,10 +231,12 @@ def read_templates(folder: str | None = None) -> list[InvoiceTemplate]:
 
     Use built-in templates if no folder is set.
 
-    Memoized: repeat calls for an unchanged folder skip the disk read and
-    YAML parse. The cache is keyed by folder path + a cheap ``(path, mtime)``
+    Repeat calls for an unchanged folder reuse the parsed definitions. A
+    definition too deep to copy is reparsed from the cached source. The
+    cache is keyed by folder path + a cheap ``(path, mtime)``
     signature, so any file add/remove/rewrite invalidates it automatically.
-    Callers get a fresh list so mutating the returned sequence is safe.
+    Each call returns its own list and nested template definitions, so one
+    caller can edit its templates independently of another caller.
 
     Args:
         folder (str | None): User-defined folder where templates are stored.
@@ -267,7 +256,22 @@ def read_templates(folder: str | None = None) -> list[InvoiceTemplate]:
         folder = str(Path(__file__).parent / "templates")
     else:
         folder = str(Path(folder).resolve())
-    return list(_read_templates_cached(folder, _folder_signature(folder)))
+    cached = _read_templates_cached(folder, _folder_signature(folder))
+    templates = []
+    for template, source in cached:
+        try:
+            definition = deepcopy(dict(template))
+        except RecursionError:
+            # The native parser accepts deeper values than deepcopy can copy.
+            detached = _parse_template_source(
+                template["template_name"], source, warn_duplicates=False
+            )
+            if detached is None:
+                raise
+        else:
+            detached = InvoiceTemplate(definition)
+        templates.append(detached)
+    return templates
 
 
 def _prepare_match_selector(tpl: dict[str, Any]) -> bool:

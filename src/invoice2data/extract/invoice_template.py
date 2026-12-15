@@ -5,6 +5,7 @@ Templates are initially read from .yml files and then kept as class.
 
 import unicodedata
 from collections import OrderedDict as OrderedDictType
+from copy import deepcopy
 from logging import DEBUG
 from logging import getLogger
 from pprint import pformat
@@ -106,7 +107,7 @@ class InvoiceTemplate(OrderedDictType[str, Any]):
         super().__init__(*args, **kwargs)
 
         # Merge template-specific options with defaults
-        self.options: dict[str, Any] = OPTIONS_DEFAULT.copy()
+        self.options: dict[str, Any] = deepcopy(OPTIONS_DEFAULT)
 
         if "options" in self:
             self.options.update(self["options"])

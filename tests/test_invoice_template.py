@@ -3,10 +3,26 @@ from typing import Any
 
 import pytest
 
+from invoice2data.extract.invoice_template import OPTIONS_DEFAULT
 from invoice2data.extract.invoice_template import InvoiceTemplate
 
 
 pytestmark = pytest.mark.windows_strict
+
+
+def test_default_replacements_belong_to_each_template(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A caller can add a replacement without changing existing or new templates."""
+    monkeypatch.setitem(OPTIONS_DEFAULT, "replace", [])
+    first = InvoiceTemplate(keywords=["First"])
+    second = InvoiceTemplate(keywords=["Second"])
+
+    first.options["replace"].append(["A111", "Z999"])
+
+    assert first.prepare_input("Bill A111") == "Bill Z999"
+    assert second.prepare_input("Bill A111") == "Bill A111"
+    assert InvoiceTemplate(keywords=["Third"]).prepare_input("Bill A111") == "Bill A111"
 
 
 def test_template_with_exclude_keyword_is_not_matched() -> None:
