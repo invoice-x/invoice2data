@@ -34,8 +34,20 @@ fields:
   partner_coc:
     parser: static
     value: '24112907'
+  tax_lines:
+    parser: lines
+    start: '(?mi)^\s*BTW\s+type\b'
+    end: '\b\d{1,2}-\d{2}-\d{4}\s+\d{1,2}[:.,]\d{2}[:.,]\d{2}\b'
+    line: >-
+      (?x)^\s*(?P<line_tax_code>\d)[.:]?\s+
+      (?P<line_tax_percent>\d{1,2},\d{2})\s+
+      [€E]\s*(?P<price_subtotal>\d+,\d{2})\s+
+      [€E]\s*(?P<line_tax_amount>\d+,\d{2})\s*$
+    types:
+      line_tax_percent: float
+      price_subtotal: float
+      line_tax_amount: float
 lines:
-# code below works, but without product
     start: BEDRAG
     end: TOTAAL\s
     first_line: '(?P<code>\w+).?\s+.\s+[E|€]\s*\d+.\d{0,2}'
