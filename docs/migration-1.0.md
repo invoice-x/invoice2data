@@ -202,7 +202,7 @@ be revisited later — **feedback welcome** on the tracker before any change.
   `INVOICE2DATA_COMPILE_MYPYC=1`): the 5 leaf hot modules (`extract/utils`,
   `_regex`, `parsers/regex`, `parsers/lines`, `plugins/tables`) compile to
   native code; the published wheels ship the compiled binaries via
-  cibuildwheel for Linux/macOS/Windows × Python 3.11–3.13. The sdist stays
+  cibuildwheel for Linux/macOS/Windows × Python 3.11–3.15. The sdist stays
   pure-Python.
 - **CLI quality-of-life (issue #608)**: `--no-color` (also honours `NO_COLOR`),
   `--debug-optimized-str`, `--in-automation` (one-JSON-per-line logging),
