@@ -245,6 +245,10 @@ def read_templates(folder: str | None = None) -> list[InvoiceTemplate]:
     Returns:
         list[InvoiceTemplate]: List of InvoiceTemplate objects.
 
+    Raises:
+        RecursionError: If a template is too deep to copy and its cached
+            source cannot be reparsed into a valid template.
+
     Examples:
         >>> templates = read_templates("./src/invoice2data/extract/templates/au")
         >>> len(templates)  # Check the number of loaded templates

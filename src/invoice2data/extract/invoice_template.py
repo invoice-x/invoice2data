@@ -117,7 +117,7 @@ class InvoiceTemplate(OrderedDictType[str, Any]):
         if not isinstance(languages, list):
             languages = [languages]
 
-        for lang in self.options.get("languages", []):  # type: ignore [attr-defined]
+        for lang in self.options.get("languages", []):
             if len(lang) != 2:
                 raise AssertionError(
                     "Error in Template %s lang code must have 2 letters"
