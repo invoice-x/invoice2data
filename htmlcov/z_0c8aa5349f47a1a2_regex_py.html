@@ -67,7 +67,7 @@
             <a id="nextFileLink" class="nav" href="z_0c8aa5349f47a1a2_static_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-15 19:57 +0000
+            created at 2026-12-19 00:16 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -230,7 +230,7 @@
     <p class="pln"><span class="n"><a id="t146" href="#t146">146</a></span><span class="t"><span class="com">#: ``.`` or ``,`` is matched too; :func:`_is_leading_decimal` decides whether it</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t147" href="#t147">147</a></span><span class="t"><span class="com">#: stays. Locale-aware splitting into integer vs decimal is left to</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t148" href="#t148">148</a></span><span class="t"><span class="com">#: :func:`InvoiceTemplate.parse_number` downstream.</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t149" href="#t149">149</a></span><span class="t"><span class="nam">_NUMBER_RE</span> <span class="op">=</span> <span class="str">r&quot;([-+]?)(?:([^\w\s.,&#x27;+-])\s*)?([.,]?\d+(?:[.,\s&#x27;]\d+|\u2019\d{3}(?!\d))*)&quot;</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t149" href="#t149">149</a></span><span class="t"><span class="nam">_NUMBER_RE</span> <span class="op">=</span> <span class="str">r&quot;([-+\u2212]?)(?:([^\w\s.,&#x27;+\u2212-])\s*)?([.,]?\d+(?:[.,\s&#x27;]\d+|\u2019\d{3}(?!\d))*)&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t150" href="#t150">150</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t151" href="#t151">151</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t152" href="#t152">152</a></span><span class="t"><span class="key">def</span> <span class="nam">_is_leading_decimal</span><span class="op">(</span><span class="nam">before</span><span class="op">:</span> <span class="nam">str</span><span class="op">,</span> <span class="nam">number</span><span class="op">:</span> <span class="nam">str</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="nam">bool</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
@@ -279,7 +279,7 @@
     <p class="run"><span class="n"><a id="t195" href="#t195">195</a></span><span class="t">        <span class="nam">sign</span> <span class="op">=</span> <span class="str">&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t196" href="#t196">196</a></span><span class="t">    <span class="key">if</span> <span class="nam">number</span><span class="op">[</span><span class="num">0</span><span class="op">]</span> <span class="key">in</span> <span class="str">&quot;.,&quot;</span> <span class="key">and</span> <span class="key">not</span> <span class="nam">_is_leading_decimal</span><span class="op">(</span><span class="nam">value</span><span class="op">[</span><span class="op">:</span> <span class="nam">match</span><span class="op">.</span><span class="nam">start</span><span class="op">(</span><span class="num">3</span><span class="op">)</span><span class="op">]</span><span class="op">,</span> <span class="nam">number</span><span class="op">)</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t197" href="#t197">197</a></span><span class="t">        <span class="nam">sign</span><span class="op">,</span> <span class="nam">number</span> <span class="op">=</span> <span class="str">&quot;&quot;</span><span class="op">,</span> <span class="nam">number</span><span class="op">[</span><span class="num">1</span><span class="op">:</span><span class="op">]</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t198" href="#t198">198</a></span><span class="t">    <span class="key">return</span> <span class="nam">str</span><span class="op">(</span><span class="nam">sign</span> <span class="op">+</span> <span class="nam">number</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t198" href="#t198">198</a></span><span class="t">    <span class="key">return</span> <span class="nam">str</span><span class="op">(</span><span class="nam">sign</span><span class="op">.</span><span class="nam">replace</span><span class="op">(</span><span class="str">&quot;\u2212&quot;</span><span class="op">,</span> <span class="str">&quot;-&quot;</span><span class="op">)</span> <span class="op">+</span> <span class="nam">number</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t199" href="#t199">199</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t200" href="#t200">200</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t201" href="#t201">201</a></span><span class="t"><span class="key">def</span> <span class="nam">_apply_extract_number</span><span class="op">(</span><span class="nam">settings</span><span class="op">:</span> <span class="nam">dict</span><span class="op">[</span><span class="nam">str</span><span class="op">,</span> <span class="nam">Any</span><span class="op">]</span><span class="op">,</span> <span class="nam">result</span><span class="op">:</span> <span class="nam">list</span><span class="op">[</span><span class="nam">Any</span><span class="op">]</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="nam">list</span><span class="op">[</span><span class="nam">Any</span><span class="op">]</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
@@ -333,7 +333,7 @@
             <a class="nav" href="z_0c8aa5349f47a1a2_static_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-15 19:57 +0000
+            created at 2026-12-19 00:16 +0000
         </p>
     </div>
 </footer>
