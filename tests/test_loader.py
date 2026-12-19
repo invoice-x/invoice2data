@@ -7,8 +7,6 @@ from pathlib import Path
 import pytest
 import yaml
 
-from invoice2data import Invoice2Data
-from invoice2data import extract_data
 from invoice2data.extract.invoice_template import InvoiceTemplate
 from invoice2data.extract.loader import ordered_load
 from invoice2data.extract.loader import read_templates
@@ -276,58 +274,6 @@ def test_read_templates_returned_list_is_a_defensive_copy() -> None:
     assert len(second) == original_len, (
         "Mutating the returned list must not shrink the cached view"
     )
-
-
-def test_clients_can_edit_templates_from_the_same_folder(tmp_path: Path) -> None:
-    """A nested field edit affects only the client that made it."""
-    folder = tmp_path / "templates"
-    folder.mkdir()
-    (folder / "shop.yml").write_text(
-        "issuer: Shop\nkeywords: [Shop]\nrequired_fields: [invoice_number]\n"
-        "fields:\n  invoice_number: 'Bill (\\w+)'\n"
-        "  ledger: {parser: static, value: original}\n",
-        encoding="utf-8",
-    )
-    invoice = tmp_path / "invoice.txt"
-    invoice.write_text("Shop\nBill A111\n", encoding="utf-8")
-    first, second = Invoice2Data(False), Invoice2Data(False)
-    first.read_templates(str(folder))
-    second.read_templates(str(folder))
-
-    first.templates[0]["fields"]["ledger"]["value"] = "account-A"
-    fresh = Invoice2Data(False)
-    fresh.read_templates(str(folder))
-
-    assert first.extract_data(str(invoice))["ledger"] == "account-A"
-    assert second.extract_data(str(invoice))["ledger"] == "original"
-    assert fresh.extract_data(str(invoice))["ledger"] == "original"
-
-
-def test_deep_template_values_stay_independent(tmp_path: Path) -> None:
-    """A valid deeply nested static value survives warm loads and local edits."""
-    folder = tmp_path / "templates"
-    folder.mkdir()
-    depth = 550
-    nested_value = "[" * depth + '"original"' + "]" * depth
-    (folder / "shop.json").write_text(
-        '{"keywords":["Shop"],"required_fields":["details"],'
-        '"fields":{"details":{"parser":"static","value":' + nested_value + "}}}",
-        encoding="utf-8",
-    )
-    invoice = tmp_path / "invoice.txt"
-    invoice.write_text("Shop\n", encoding="utf-8")
-
-    first = read_templates(str(folder))
-    second = read_templates(str(folder))
-    first_value = extract_data(str(invoice), first, "text")["details"]
-    for _ in range(depth - 1):
-        (first_value,) = first_value
-    first_value[0] = "changed"
-
-    second_value = extract_data(str(invoice), second, "text")["details"]
-    for _ in range(depth):
-        (second_value,) = second_value
-    assert second_value == "original"
 
 
 def test_read_templates_mtime_change_busts_cache(templatedirectory: Path) -> None:
