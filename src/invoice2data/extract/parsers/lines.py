@@ -101,8 +101,11 @@ def parse_block(  # noqa: RUF100 C901
     if "first_line" not in settings and "last_line" not in settings:
         settings["first_line"] = settings["line"]
     # As we enter the loop, we set the boolean for first_line being found to False,
-    # This indicates the we are looking for the first_line pattern
-    first_line_found = False
+    # This indicates the we are looking for the first_line pattern.
+    # With only last_line set there is no first_line to wait for: every line may
+    # belong to an item, and each last_line match closes the current one.
+    no_first_line = "first_line" not in settings
+    first_line_found = no_first_line
     skip_patterns = settings.get("skip_line")
     if skip_patterns and not isinstance(skip_patterns, list):
         skip_patterns = [skip_patterns]
@@ -151,7 +154,7 @@ def parse_block(  # noqa: RUF100 C901
                         lines.append(current_row)
                     current_row = {}
                     # Flip first_line_found boolean to look for first_line again on next loop
-                    first_line_found = False
+                    first_line_found = no_first_line
                     continue
             # If none of those have continued the loop, check if this is just a normal line
             match = parse_line(settings["line"], line)
@@ -165,7 +168,7 @@ def parse_block(  # noqa: RUF100 C901
                     if current_row:
                         lines.append(current_row)
                     current_row = {}
-                    first_line_found = False
+                    first_line_found = no_first_line
                 continue
         # If the line doesn't match anything, log and continue to next line
         logger.debug("The following line doesn't match anything:\n*%s*", line)
