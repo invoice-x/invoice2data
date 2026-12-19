@@ -76,21 +76,22 @@ def test_returned_line_taxes_belong_to_their_record(
         },
     }
     templates = ordered_load(json.dumps([template]))
-    invoice = tmp_path / "items.txt"
 
-    def read_lines(items: str) -> list[dict[str, Any]]:
+    def read_lines(filename: str, items: str) -> list[dict[str, Any]]:
+        invoice = tmp_path / filename
         invoice.write_text(f"Shop\nItems\n{items}\nTotal\n", encoding="utf-8")
         result = extract_data(str(invoice), templates, "text")
         assert result
         rows: list[dict[str, Any]] = result["lines"]
         return rows
 
-    filter_row, wire_row = read_lines("Filter 10.00\nWire 20.00")
-    (desk_row,) = read_lines("Desk 75.00")
+    # Distinct invoices need distinct paths, including on coarse-mtime filesystems.
+    filter_row, wire_row = read_lines("filter-wire.txt", "Filter 10.00\nWire 20.00")
+    (desk_row,) = read_lines("desk.txt", "Desk 75.00")
     assert filter_row["taxes"] == [{"amount": 21.0}]
 
     filter_row["taxes"][0]["amount"] = 0.0
-    (cable_row,) = read_lines("Cable 40.00")
+    (cable_row,) = read_lines("cable.txt", "Cable 40.00")
 
     assert filter_row == {
         "name": "Filter",
