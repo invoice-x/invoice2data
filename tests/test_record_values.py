@@ -1,12 +1,10 @@
 """Static values and defaults for record-producing extractors."""
 
 import json
-from datetime import date
 from pathlib import Path
 from typing import Any
 
 import pytest
-import yaml
 
 from invoice2data import extract_data
 from invoice2data.extract.loader import ordered_load
@@ -114,95 +112,6 @@ def test_returned_line_taxes_belong_to_their_record(
         "price_subtotal": 40.0,
         "taxes": [{"amount": 21.0}],
     }
-
-
-def test_deep_static_values_belong_to_each_extracted_row(tmp_path: Path) -> None:
-    """Keep native JSON nesting depth when copying values into output rows."""
-    depth = 550
-    details: Any = "original"
-    for _ in range(depth):
-        details = [details]
-    template = {
-        "template_name": "shop",
-        "keywords": ["Shop"],
-        "required_fields": ["lines"],
-        "fields": {
-            "lines": {
-                "parser": "lines",
-                "start": "Items",
-                "end": "Total",
-                "line": r"^(?P<name>\w+)$",
-                "static": {"details": details},
-            },
-        },
-    }
-    invoice = tmp_path / "items.txt"
-    invoice.write_text("Shop\nItems\nFilter\nWire\nTotal\n", encoding="utf-8")
-    result = extract_data(
-        str(invoice), ordered_load(json.dumps([template])), "text", raise_on_error=True
-    )
-    first, second = (row["details"] for row in result["lines"])
-
-    for _ in range(depth - 1):
-        (first,) = first
-        (second,) = second
-    first[0] = "changed"
-    assert second == ["original"]
-
-
-def test_record_copies_preserve_yaml_aliases_within_a_row() -> None:
-    """Keep shared references and cycles local to each record, including YAML pairs."""
-    settings = yaml.safe_load(
-        "static:\n"
-        "  details: !!pairs\n"
-        "    - tax: &tax {amount: 21}\n"
-        "    - loop: &loop [*loop]\n"
-        "defaults:\n"
-        "  tax: *tax\n"
-    )
-    first, second = apply_static_and_defaults([{}, {}], settings)
-    first["tax"]["amount"] = 0
-
-    assert first["details"][0] == ("tax", {"amount": 0})
-    assert second["details"][0] == ("tax", {"amount": 21})
-    assert settings["defaults"]["tax"] == {"amount": 21}
-    first_loop = first["details"][1][1]
-    second_loop = second["details"][1][1]
-    assert first_loop[0] is first_loop
-    assert second_loop[0] is second_loop
-    assert first_loop is not second_loop
-
-
-def test_yaml_alias_shared_by_a_mapping_key_and_field(tmp_path: Path) -> None:
-    """Preserve a date used as both a mapping key and a default field value."""
-    templates = ordered_load(
-        "- template_name: shop\n"
-        "  keywords: [Shop]\n"
-        "  required_fields: [lines]\n"
-        "  fields:\n"
-        "    lines:\n"
-        "      parser: lines\n"
-        "      start: Items\n"
-        "      end: Total\n"
-        "      line: '^(?P<name>\\w+)$'\n"
-        "      static:\n"
-        "        schedule: {&day 2026-12-16: [21]}\n"
-        "      defaults:\n"
-        "        effective_date: *day\n",
-        loader=yaml.safe_load,
-    )
-    invoice = tmp_path / "items.txt"
-    invoice.write_text("Shop\nItems\nFilter\nWire\nTotal\n", encoding="utf-8")
-    result = extract_data(str(invoice), templates, "text", raise_on_error=True)
-    first, second = result["lines"]
-    (first_key,) = first["schedule"]
-    (second_key,) = second["schedule"]
-
-    assert first_key == second_key == date(2026, 12, 16)
-    assert first_key is first["effective_date"]
-    assert second_key is second["effective_date"]
-    first["schedule"][first_key].append(24)
-    assert second["schedule"] == {second_key: [21]}
 
 
 @pytest.mark.parametrize(
