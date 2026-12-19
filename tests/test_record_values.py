@@ -52,6 +52,70 @@ def test_legacy_record_value_aliases_work_in_modern_lines_parser() -> None:
 
 
 @pytest.mark.parametrize(
+    "setting", ["static", "defaults", "static_taxes", "taxes_default"]
+)
+def test_returned_line_taxes_belong_to_their_record(
+    tmp_path: Path, setting: str
+) -> None:
+    """Editing one returned tax leaves sibling, earlier, and later records intact."""
+    taxes = [{"amount": 21.0}]
+    configured = {"taxes": taxes} if setting in {"static", "defaults"} else taxes
+    template = {
+        "template_name": "shop",
+        "keywords": ["Shop"],
+        "required_fields": ["lines"],
+        "fields": {
+            "lines": {
+                "parser": "lines",
+                "start": "Items",
+                "end": "Total",
+                "line": r"^(?P<name>\w+) (?P<price_subtotal>[\d.]+)$",
+                "types": {"price_subtotal": "float"},
+                setting: configured,
+            },
+        },
+    }
+    templates = ordered_load(json.dumps([template]))
+
+    def read_lines(filename: str, items: str) -> list[dict[str, Any]]:
+        invoice = tmp_path / filename
+        invoice.write_text(f"Shop\nItems\n{items}\nTotal\n", encoding="utf-8")
+        result = extract_data(str(invoice), templates, "text")
+        assert result
+        rows: list[dict[str, Any]] = result["lines"]
+        return rows
+
+    # Distinct invoices need distinct paths, including on coarse-mtime filesystems.
+    filter_row, wire_row = read_lines("filter-wire.txt", "Filter 10.00\nWire 20.00")
+    (desk_row,) = read_lines("desk.txt", "Desk 75.00")
+    assert filter_row["taxes"] == [{"amount": 21.0}]
+
+    filter_row["taxes"][0]["amount"] = 0.0
+    (cable_row,) = read_lines("cable.txt", "Cable 40.00")
+
+    assert filter_row == {
+        "name": "Filter",
+        "price_subtotal": 10.0,
+        "taxes": [{"amount": 0.0}],
+    }
+    assert wire_row == {
+        "name": "Wire",
+        "price_subtotal": 20.0,
+        "taxes": [{"amount": 21.0}],
+    }
+    assert desk_row == {
+        "name": "Desk",
+        "price_subtotal": 75.0,
+        "taxes": [{"amount": 21.0}],
+    }
+    assert cable_row == {
+        "name": "Cable",
+        "price_subtotal": 40.0,
+        "taxes": [{"amount": 21.0}],
+    }
+
+
+@pytest.mark.parametrize(
     ("options", "expected"),
     [
         ({"defaults": {"qty": 1}}, [0, 1, 2, -1]),
