@@ -175,3 +175,53 @@ def test_end_match_invalid_value_falls_back_to_first() -> None:
     content = "ITEMS\nSKU0001\nDone\n"
     rows = lines_parser.parse_by_rule(_TPL, "lines", settings, content)
     assert [r["sku"] for r in rows] == ["SKU0001"]
+
+
+# === last_line without first_line ===
+
+
+def test_last_line_without_first_line_closes_each_item() -> None:
+    """`last_line` alone brackets items: `line` rows collect until it matches.
+
+    The documented form is "`first_line` and/or `last_line`"; with no
+    `first_line`, every line can belong to an item and each `last_line`
+    match (the amounts row) closes the current one.
+    """
+    settings = {
+        "line_separator": r"\n",
+        "line": r"^\s*(?P<name>[A-Za-z][\w ]*)$",
+        "last_line": r"^\s+(?P<qty>\d+)\s+(?P<price_subtotal>[\d.]+)$",
+    }
+    content = (
+        "Consulting services\n"
+        "  March 2026\n"
+        "    1    750.00\n"
+        "Travel expenses\n"
+        "    2    120.50\n"
+    )
+    rows = lines_parser.parse_block(_TPL, "lines", settings, content)
+    assert rows == [
+        {
+            "name": "Consulting services\nMarch 2026",
+            "qty": "1",
+            "price_subtotal": "750.00",
+        },
+        {"name": "Travel expenses", "qty": "2", "price_subtotal": "120.50"},
+    ]
+
+
+def test_last_line_without_first_line_types_amounts() -> None:
+    """Through `parse_by_rule`, the closed items get their `types` applied."""
+    settings = {
+        "start": r"(?m)^Items$",
+        "end": r"(?m)^Total",
+        "line": r"^\s*(?P<name>[A-Za-z][\w ]*)$",
+        "last_line": r"^\s+(?P<qty>\d+)\s+(?P<price_subtotal>[\d.]+)$",
+        "types": {"qty": "int", "price_subtotal": "float"},
+    }
+    content = "Items\nHosting\n    3    29.97\nDomain\n    1    12.00\nTotal 41.97\n"
+    rows = lines_parser.parse_by_rule(_TPL, "lines", settings, content)
+    assert rows == [
+        {"name": "Hosting", "qty": 3, "price_subtotal": 29.97},
+        {"name": "Domain", "qty": 1, "price_subtotal": 12.0},
+    ]
