@@ -146,7 +146,7 @@ def _apply_replace(settings: dict[str, Any], result: list[Any]) -> list[Any]:
 #: ``.`` or ``,`` is matched too; :func:`_is_leading_decimal` decides whether it
 #: stays. Locale-aware splitting into integer vs decimal is left to
 #: :func:`InvoiceTemplate.parse_number` downstream.
-_NUMBER_RE = r"([-+]?)(?:([^\w\s.,'+-])\s*)?([.,]?\d+(?:[.,\s']\d+|\u2019\d{3}(?!\d))*)"
+_NUMBER_RE = r"([-+\u2212]?)(?:([^\w\s.,'+\u2212-])\s*)?([.,]?\d+(?:[.,\s']\d+|\u2019\d{3}(?!\d))*)"
 
 
 def _is_leading_decimal(before: str, number: str) -> bool:
@@ -195,7 +195,7 @@ def _extract_number(value: Any) -> Any:
         sign = ""
     if number[0] in ".," and not _is_leading_decimal(value[: match.start(3)], number):
         sign, number = "", number[1:]
-    return str(sign + number)
+    return str(sign.replace("\u2212", "-") + number)
 
 
 def _apply_extract_number(settings: dict[str, Any], result: list[Any]) -> list[Any]:

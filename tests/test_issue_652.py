@@ -269,3 +269,9 @@ def test_skip_line_absent_keeps_existing_behavior() -> None:
     content = "Apples 3 1.50\nBananas 2 0.75"
     result = lines_parser.parse_block(_TEMPLATE_STUB, "lines", settings, content)
     assert [row["name"] for row in result] == ["Apples", "Bananas"]
+
+
+def test_extract_number_keeps_unicode_minus_as_negative() -> None:
+    """A credit note printed with U+2212 (the Unicode minus sign) must stay negative."""
+    assert _extract_number("\u221242,50") == "-42,50"
+    assert _extract_number("\u2212$1,716.96") == "-1,716.96"
