@@ -26,7 +26,10 @@ def ocrmypdf_available() -> bool:
     return True
 
 
-needs_ocrmypdf = unittest.skipIf(not ocrmypdf_available(), reason="requires ocrmypdf")
+needs_ocrmypdf = unittest.skipIf(
+    not ocrmypdf_available() or not shutil.which("tesseract"),
+    reason="requires ocrmypdf and tesseract",
+)
 
 # The CLI golden tests drive the bundled compare PDFs through templates, some of
 # which pin ``input_module: pdftotext`` (or rely on the cascade's poppler
