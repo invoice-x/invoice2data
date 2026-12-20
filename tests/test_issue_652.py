@@ -275,3 +275,5 @@ def test_extract_number_keeps_unicode_minus_as_negative() -> None:
     """A credit note printed with U+2212 (the Unicode minus sign) must stay negative."""
     assert _extract_number("\u221242,50") == "-42,50"
     assert _extract_number("\u2212$1,716.96") == "-1,716.96"
+    assert _extract_number("\u2212.50") == "-.50"
+    assert _extract_number("\u2212,50") == "-,50"

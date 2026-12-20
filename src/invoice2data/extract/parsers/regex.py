@@ -167,7 +167,7 @@ def _is_leading_decimal(before: str, number: str) -> bool:
         return True
     if before[-1].isspace():
         return not before.rstrip().endswith(".")
-    return before[-1] in "+-" or unicodedata.category(before[-1]) == "Sc"
+    return before[-1] in "+-\u2212" or unicodedata.category(before[-1]) == "Sc"
 
 
 def _extract_number(value: Any) -> Any:
