@@ -55,8 +55,8 @@
             </div>
         </aside>
         <h2>
-            <span class="text">115 statements &nbsp;</span>
-            <button type="button" class="run button_toggle_run" value="run" data-shortcut="r" title="Toggle lines run">114<span class="text"> run</span></button>
+            <span class="text">117 statements &nbsp;</span>
+            <button type="button" class="run button_toggle_run" value="run" data-shortcut="r" title="Toggle lines run">116<span class="text"> run</span></button>
             <button type="button" class="mis show_mis button_toggle_mis" value="mis" data-shortcut="m" title="Toggle lines missing">1<span class="text"> missing</span></button>
             <button type="button" class="exc show_exc button_toggle_exc" value="exc" data-shortcut="x" title="Toggle lines excluded">0<span class="text"> excluded</span></button>
             <button type="button" class="par run show_par button_toggle_par" value="par" data-shortcut="p" title="Toggle lines partially run">0<span class="text"> partial</span></button>
@@ -67,7 +67,7 @@
             <a id="nextFileLink" class="nav" href="z_a44f0ac069e85531_test_labels_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-19 13:26 +0000
+            created at 2026-12-21 11:12 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -359,6 +359,8 @@
     <p class="pln"><span class="n"><a id="t275" href="#t275">275</a></span><span class="t">    <span class="str">&quot;&quot;&quot;A credit note printed with U+2212 (the Unicode minus sign) must stay negative.&quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t276" href="#t276">276</a></span><span class="t">    <span class="key">assert</span> <span class="nam">_extract_number</span><span class="op">(</span><span class="str">&quot;\u221242,50&quot;</span><span class="op">)</span> <span class="op">==</span> <span class="str">&quot;-42,50&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t277" href="#t277">277</a></span><span class="t">    <span class="key">assert</span> <span class="nam">_extract_number</span><span class="op">(</span><span class="str">&quot;\u2212$1,716.96&quot;</span><span class="op">)</span> <span class="op">==</span> <span class="str">&quot;-1,716.96&quot;</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t278" href="#t278">278</a></span><span class="t">    <span class="key">assert</span> <span class="nam">_extract_number</span><span class="op">(</span><span class="str">&quot;\u2212.50&quot;</span><span class="op">)</span> <span class="op">==</span> <span class="str">&quot;-.50&quot;</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t279" href="#t279">279</a></span><span class="t">    <span class="key">assert</span> <span class="nam">_extract_number</span><span class="op">(</span><span class="str">&quot;\u2212,50&quot;</span><span class="op">)</span> <span class="op">==</span> <span class="str">&quot;-,50&quot;</span>&nbsp;</span><span class="r"></span></p>
 </main>
 <footer>
     <div class="content">
@@ -368,7 +370,7 @@
             <a class="nav" href="z_a44f0ac069e85531_test_labels_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-19 13:26 +0000
+            created at 2026-12-21 11:12 +0000
         </p>
     </div>
 </footer>

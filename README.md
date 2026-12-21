@@ -88,7 +88,7 @@
 | tests/test\_issue\_544.py                             |       18 |        0 |        0 |        0 |    100% |           |
 | tests/test\_issue\_608.py                             |       34 |        0 |        0 |        0 |    100% |           |
 | tests/test\_issue\_618.py                             |       11 |        0 |        0 |        0 |    100% |           |
-| tests/test\_issue\_652.py                             |      115 |        1 |        2 |        0 |     99% |       226 |
+| tests/test\_issue\_652.py                             |      117 |        1 |        2 |        0 |     99% |       226 |
 | tests/test\_labels.py                                 |       51 |        0 |        4 |        0 |    100% |           |
 | tests/test\_lib.py                                    |      242 |       18 |       40 |        6 |     91% |36-37, 51, 73-75, 112-114, 146, 347, 362, 396-404, 448 |
 | tests/test\_lines\_alternatives.py                    |       42 |        0 |        0 |        0 |    100% |           |
@@ -120,7 +120,7 @@
 | tests/test\_text\_cache.py                            |       39 |        0 |        0 |        0 |    100% |           |
 | tests/test\_unece\_uom.py                             |       45 |        0 |        0 |        0 |    100% |           |
 | tests/test\_validators.py                             |       28 |        0 |        0 |        0 |    100% |           |
-| **TOTAL**                                             | **5523** |  **162** | **1128** |  **122** | **96%** |           |
+| **TOTAL**                                             | **5525** |  **162** | **1128** |  **122** | **96%** |           |
 
 
 ## Setup coverage badge
