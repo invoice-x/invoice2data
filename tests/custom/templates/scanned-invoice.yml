@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: MIT
+issuer: Zorvex Example Supplies
+keywords:
+  - Zorvex
+fields:
+  date:
+    parser: regex
+    regex: Invoice date\W*(\d{4}-\d{2}-\d{2})
+    type: date
+  invoice_number:
+    parser: regex
+    regex: Invoice number\W*(\d{4}-\d{4})
+  amount:
+    parser: regex
+    regex: Total due\W*EUR\s*(\d+\.\d{2})
+    type: float
+options:
+  currency: EUR
+  date_formats:
+    - "%Y-%m-%d"
+  decimal_separator: "."
