@@ -199,13 +199,17 @@ def _process_table_line(  # noqa: C901
                 value,
             )
 
+            # An optional group that is absent from this row is None: there is
+            # nothing to parse, and it has to stay to keep the columns aligned.
             if field.startswith("date") or field.endswith("date"):
-                value = self.parse_date(value)
-                if not value:
-                    logger.error("Date parsing failed on date *%s*", value)
-                    return False
+                if value is not None:
+                    value = self.parse_date(value)
+                    if not value:
+                        logger.error("Date parsing failed on date *%s*", value)
+                        return False
             elif field.startswith("amount"):
-                value = self.parse_number(value)
+                if value is not None:
+                    value = self.parse_number(value)
             elif field in types:
                 value = self.coerce_type(value, types[field])
             elif table.get("fields"):
