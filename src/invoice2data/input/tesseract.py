@@ -229,5 +229,7 @@ def get_languages() -> str:
         if line.startswith("Error"):
             raise OSError(lang_error(output))
     _header, *rest = output.splitlines()
-    langlist: set[str] = {lang.strip() for lang in rest}
-    return "+".join(map(str, langlist))
+    # Tesseract uses the first language as its main model. Keep the listed
+    # order and exclude the orientation and script detection model (osd).
+    languages = (lang for lang in map(str.strip, rest) if lang and lang != "osd")
+    return "+".join(dict.fromkeys(languages))
