@@ -114,23 +114,27 @@ def _compiled(pattern: str, flags: int) -> Any:
     return compile(pattern, flags)
 
 
-def search(pattern: str, string: str, flags: int = 0) -> "re.Match[str] | None":
+def search(
+    pattern: str, string: str, flags: int = 0, pos: int = 0
+) -> "re.Match[str] | None":
     """Search ``string`` for the first match of ``pattern``.
 
     Args:
         pattern (str): The regular expression pattern.
         string (str): The text to search.
         flags (int): Regex flags. Defaults to 0.
+        pos (int): Index to start searching at. Unlike searching a slice, the
+            text before it stays visible to ``^`` and lookbehinds.
 
     Returns:
         re.Match[str] | None: A match object, or None if there is no match.
     """
     if not _ENFORCED:
-        return compile(pattern, flags).search(string)
+        return compile(pattern, flags).search(string, pos)
     with _translate_timeout(pattern):
         return cast(
             "re.Match[str] | None",
-            _compiled(pattern, flags).search(string, **_timeout_kwargs()),
+            _compiled(pattern, flags).search(string, pos, **_timeout_kwargs()),
         )
 
 
