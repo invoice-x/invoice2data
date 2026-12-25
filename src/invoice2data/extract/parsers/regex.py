@@ -167,7 +167,32 @@ def _is_leading_decimal(before: str, number: str) -> bool:
         return True
     if before[-1].isspace():
         return not before.rstrip().endswith(".")
-    return before[-1] in "+-" or unicodedata.category(before[-1]) == "Sc"
+    return before[-1] in "+-\u2212" or unicodedata.category(before[-1]) == "Sc"
+
+
+def _has_trailing_minus(after: str) -> bool:
+    """Tell a minus sign behind a number (``12,50-``) from another dash.
+
+    Args:
+        after (str): The text that directly follows the number.
+
+    Returns:
+        bool: True if ``after`` starts with a minus sign and then ends, or only
+            a currency symbol or an upper-case currency code comes next. A
+            number behind that currency makes it a range (``$5-$10``).
+    """
+    if not after.startswith(("-", "\u2212")):
+        return False
+    rest = after[1:].lstrip()
+    if not rest:
+        return True
+    if unicodedata.category(rest[0]) == "Sc":
+        rest = rest[1:]
+    elif after[1].isspace() and _regex.search(r"^[A-Z]{3}\b", rest):
+        rest = rest[3:]
+    else:
+        return False
+    return not _regex.search(r"^\s*[.,]?\d", rest)
 
 
 def _extract_number(value: Any) -> Any:
@@ -195,6 +220,8 @@ def _extract_number(value: Any) -> Any:
         sign = ""
     if number[0] in ".," and not _is_leading_decimal(value[: match.start(3)], number):
         sign, number = "", number[1:]
+    if not match.group(1) and _has_trailing_minus(value[match.end() :]):
+        sign = "-"
     return str(sign.replace("\u2212", "-") + number)
 
 
