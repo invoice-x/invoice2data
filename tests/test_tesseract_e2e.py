@@ -14,6 +14,7 @@ and the free DejaVu Sans font. To regenerate it::
 
 import datetime
 import shutil
+import sys
 import tempfile
 from pathlib import Path
 
@@ -25,14 +26,17 @@ from invoice2data.input import tesseract
 
 
 @pytest.mark.skipif(
-    not tesseract.is_available() or not shutil.which("pdftotext"),
-    reason="requires tesseract, ImageMagick and pdftotext",
+    sys.platform == "win32"
+    or not tesseract.is_available()
+    or not shutil.which("pdftotext"),
+    reason="requires a non-Windows system with tesseract, ImageMagick and pdftotext",
 )
 def test_scanned_invoice_to_data(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     # The backend writes to the temp dir; isolate it so no stale output is read.
     monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
+    monkeypatch.setenv("OMP_THREAD_LIMIT", "1")
 
     result = extract_data(
         "tests/files/scanned-invoice.png",
