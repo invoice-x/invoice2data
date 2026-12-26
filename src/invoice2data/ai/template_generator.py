@@ -14,6 +14,7 @@ import re
 from typing import Any
 
 from ..extract.suggestions import suggest_from_text
+from ..extract.template_builder import decimal_options
 from .__interface__ import AIProvider
 from .__interface__ import get_provider
 
@@ -99,8 +100,8 @@ def generate_template(
         issuer (str | None): Optional issuer name to force into the template.
 
     Returns:
-        dict[str, Any]: A template dict (issuer/keywords/fields) ready to review,
-            preview and save.
+        dict[str, Any]: A template dict (issuer/keywords/fields, plus options for a
+            decimal comma) ready to review, preview and save.
     """
     provider = provider or get_provider()
     hints = _candidate_hints(text)
@@ -108,7 +109,9 @@ def generate_template(
     draft = provider.extract_structured(
         content, TEMPLATE_SCHEMA, instructions=_INSTRUCTIONS
     )
-    return _normalize_template(draft, issuer=issuer)
+    template = _normalize_template(draft, issuer=issuer)
+    template.update(decimal_options(text, suggest_from_text(text).get("amount")))
+    return template
 
 
 def preview_template(template: dict[str, Any], text: str) -> dict[str, str]:

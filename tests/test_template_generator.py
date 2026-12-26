@@ -1,8 +1,11 @@
 from typing import Any
 
+import pytest
+
 from invoice2data.ai.providers.mock import MockProvider
 from invoice2data.ai.template_generator import generate_template
 from invoice2data.ai.template_generator import preview_template
+from invoice2data.extract.invoice_template import InvoiceTemplate
 from invoice2data.extract.loader import prepare_template
 
 
@@ -37,6 +40,20 @@ def test_generated_template_is_loadable() -> None:
     prepared = prepare_template({**template, "template_name": "acme.yml"})
     assert prepared is not None
     assert prepared["keywords"] == ["ACME Corp"]
+
+
+@pytest.mark.parametrize(
+    ("printed", "options"),
+    [("121,00", {"decimal_separator": ","}), ("121.00", None)],
+)
+def test_generate_template_keeps_the_decimal_sign(
+    printed: str, options: dict[str, str] | None
+) -> None:
+    draft = {"keywords": ["ACME Corp"], "fields": {"amount": r"Total:\s*(\S+)"}}
+    text = SAMPLE.replace("121.00", printed)
+    template = generate_template(text, provider=MockProvider(draft))
+    assert template.get("options") == options
+    assert InvoiceTemplate(template).parse_number(printed) == 121.0
 
 
 def test_preview_template_captures_values() -> None:

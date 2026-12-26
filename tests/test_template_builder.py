@@ -145,3 +145,115 @@ def test_cli_draft_matches_literal_supplier(
     assert [(row["invoice_number"], row["issuer"]) for row in rows] == [
         ("INV-42", issuer)
     ]
+
+
+def _draft_and_read(tmp_path: Path, sample: str, invoice: str) -> tuple[str, float]:
+    """Draft a template from ``sample``, then read ``invoice`` with it via the CLI."""
+    templates = tmp_path / "templates"
+    templates.mkdir()
+    draft = templates / "draft.yml"
+    sample_file = tmp_path / "sample.txt"
+    sample_file.write_text(sample, encoding="utf-8")
+    invoice_file = tmp_path / "invoice.txt"
+    invoice_file.write_text(invoice, encoding="utf-8")
+    output = tmp_path / "invoice.json"
+    reader = ["--input-reader", "text"]
+    runner = CliRunner()
+    drafted = runner.invoke(
+        main,
+        [*reader, "--new-template", str(sample_file), "--template-out", str(draft)],
+        input="y\n",
+    )
+    assert drafted.exit_code == 0, drafted.output
+    extracted = runner.invoke(
+        main,
+        [
+            *reader,
+            "--template-folder",
+            str(templates),
+            "--exclude-built-in-templates",
+            "--output-format",
+            "json",
+            "--output-name",
+            str(output),
+            str(invoice_file),
+        ],
+    )
+    assert extracted.exit_code == 0, extracted.output
+    rows = json.loads(output.read_text(encoding="utf-8"))
+    return draft.read_text(encoding="utf-8"), rows[0]["amount"]
+
+
+@pytest.mark.parametrize(
+    ("printed", "expected"),
+    [
+        ("121,00", 121.0),
+        ("1.234,56", 1234.56),
+        ("12.345.678,90", 12345678.9),
+        ("1 234,56", 1234.56),
+        ("\u20ac121,00", 121.0),
+        ("121,00 \u20ac", 121.0),
+        ("121,00, payable now", 121.0),
+        # A number next to the amount is not part of it.
+        ("121,00 500 pcs", 121.0),
+        ("1 234,56 789,00", 1234.56),
+    ],
+)
+def test_cli_draft_reads_decimal_comma(
+    tmp_path: Path, printed: str, expected: float
+) -> None:
+    """The saved draft reads the amount of its own sample."""
+    text = SAMPLE.replace("121.00", printed)
+    draft, amount = _draft_and_read(tmp_path, text, text)
+    assert yaml.safe_load(draft)["options"] == {"decimal_separator": ","}
+    assert amount == expected
+
+
+@pytest.mark.parametrize(
+    ("printed", "expected"),
+    [("1 234,56", 1234.56), ("1.234,56", 1234.56), ("1.234", 1234.0)],
+)
+def test_cli_decimal_comma_draft_reads_next_invoice(
+    tmp_path: Path, printed: str, expected: float
+) -> None:
+    """A draft from ``121,00`` also reads larger amounts of the same supplier."""
+    sample = SAMPLE.replace("121.00", "121,00")
+    invoice = SAMPLE.replace("121.00", printed)
+    assert _draft_and_read(tmp_path, sample, invoice)[1] == expected
+
+
+@pytest.mark.parametrize(
+    ("printed", "expected"),
+    [
+        ("121.00", 121.0),
+        ("1,234.56", 1234.56),
+        # Indian grouping: the comma before two digits is not a decimal sign.
+        ("1,00,000.00", 100000.0),
+        ("1,23,456", 123456.0),
+    ],
+)
+def test_cli_draft_with_decimal_point_is_unchanged(
+    tmp_path: Path, printed: str, expected: float
+) -> None:
+    """Without a decimal comma the draft holds no options and the plain pattern."""
+    text = SAMPLE.replace("121.00", printed)
+    draft, amount = _draft_and_read(tmp_path, text, text)
+    assert draft == (
+        "issuer: ACME Corp\n"
+        "keywords:\n"
+        "- ACME Corp\n"
+        "fields:\n"
+        "  date: Date:\\s*(\\d[\\d/.\\-]+\\d)\n"
+        "  amount: Total:\\s*([\\d.,]+)\n"
+        "  invoice_number: Invoice\\s+number\\s*[:.#=\\-]?\\s*"
+        "((?=[A-Za-z0-9.\\-/]*\\d)[A-Za-z0-9][A-Za-z0-9.\\-/]{2,20})\n"
+    )
+    assert amount == expected
+
+
+def test_draft_with_both_signs_follows_the_total() -> None:
+    """The largest amount, which becomes the ``amount`` field, decides."""
+    point = suggested_template("ACME\nUnit: 9,50\nTotal: 19.00\n")
+    comma = suggested_template("ACME\nUnit: 9.50\nTotal: 19,00\n")
+    assert "options" not in point
+    assert comma["options"] == {"decimal_separator": ","}
