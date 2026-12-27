@@ -14,7 +14,7 @@
 | src/invoice2data/ai/providers/mock.py                 |        9 |        0 |        0 |        0 |    100% |           |
 | src/invoice2data/ai/providers/openai\_compatible.py   |       28 |        1 |        4 |        2 |     91% |75, 93-\>95 |
 | src/invoice2data/ai/schema\_json.py                   |       13 |        0 |        2 |        0 |    100% |           |
-| src/invoice2data/ai/template\_generator.py            |       42 |        3 |       16 |        3 |     90% |76, 83, 134 |
+| src/invoice2data/ai/template\_generator.py            |       45 |        3 |       16 |        3 |     90% |77, 84, 137 |
 | src/invoice2data/api.py                               |      182 |        6 |       76 |        7 |     95% |159-\>164, 282-283, 304, 499, 518-\>516, 520, 536-\>exit, 545 |
 | src/invoice2data/exceptions.py                        |       23 |        0 |        4 |        1 |     96% |   41-\>43 |
 | src/invoice2data/extract/\_\_init\_\_.py              |        0 |        0 |        0 |        0 |    100% |           |
@@ -38,7 +38,7 @@
 | src/invoice2data/extract/plugins/tables.py            |       90 |       10 |       52 |        9 |     87% |47, 57, 67-\>60, 95, 121-122, 155, 161, 205-206, 217 |
 | src/invoice2data/extract/schema.py                    |       39 |        1 |       24 |        3 |     94% |136, 185-\>184, 188-\>187 |
 | src/invoice2data/extract/suggestions.py               |       19 |        0 |       10 |        0 |    100% |           |
-| src/invoice2data/extract/template\_builder.py         |       60 |        3 |       20 |        4 |     91% |59, 139, 174-\>172, 176 |
+| src/invoice2data/extract/template\_builder.py         |       69 |        3 |       24 |        4 |     92% |95, 175, 210-\>208, 212 |
 | src/invoice2data/extract/unece\_uom.py                |       24 |        0 |       16 |        0 |    100% |           |
 | src/invoice2data/extract/utils.py                     |       23 |        2 |       16 |        1 |     92% |     30-31 |
 | src/invoice2data/extract/validators.py                |       24 |        0 |        6 |        0 |    100% |           |
@@ -113,14 +113,14 @@
 | tests/test\_suggestions.py                            |       15 |        0 |        0 |        0 |    100% |           |
 | tests/test\_tables\_group\_single\_row.py             |       27 |        0 |        0 |        0 |    100% |           |
 | tests/test\_tax\_lines.py                             |       32 |        0 |        0 |        0 |    100% |           |
-| tests/test\_template\_builder.py                      |       70 |        0 |        0 |        0 |    100% |           |
-| tests/test\_template\_generator.py                    |       42 |        1 |        0 |        0 |     98% |        63 |
+| tests/test\_template\_builder.py                      |      109 |        0 |        0 |        0 |    100% |           |
+| tests/test\_template\_generator.py                    |       51 |        1 |        0 |        0 |     98% |        80 |
 | tests/test\_template\_rot.py                          |       63 |        3 |       24 |        2 |     94% |80-\>exit, 97, 121-122 |
 | tests/test\_tesseract.py                              |      106 |        0 |        0 |        0 |    100% |           |
 | tests/test\_text\_cache.py                            |       39 |        0 |        0 |        0 |    100% |           |
 | tests/test\_unece\_uom.py                             |       45 |        0 |        0 |        0 |    100% |           |
 | tests/test\_validators.py                             |       28 |        0 |        0 |        0 |    100% |           |
-| **TOTAL**                                             | **5603** |  **162** | **1142** |  **122** | **96%** |           |
+| **TOTAL**                                             | **5663** |  **162** | **1146** |  **122** | **96%** |           |
 
 
 ## Setup coverage badge
