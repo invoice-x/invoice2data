@@ -47,6 +47,13 @@ _COC = (
 # Require a digit so a generic label like "Invoice" can't capture a plain word
 # (e.g. the "Date" in "Invoice Date").
 _DOCNO = r"(?=[A-Za-z0-9.\-/]*\d)[A-Za-z0-9][A-Za-z0-9.\-/]{2,20}"
+# A bare "facture" also ends date labels ("Date de facture : 05/03/2026"), so next to
+# the bare word a numeric date is not a number. "2026-03-0042" still is.
+_DOCNO_NOT_DATE = (
+    r"(?!(?:\d{1,2}[-/.]\d{1,2}[-/.](?:20)?\d{2}"  # 05/03/2026, 5.3.26
+    r"|20\d{2}[-/.]\d{1,2}[-/.]\d{1,2})"  # 2026-03-05
+    r"(?![-/.]?\w))" + _DOCNO
+)
 _IBAN = r"[A-Z]{2}\d{2}[A-Z0-9 ]{10,30}"
 _BIC = r"[A-Z0-9]{8,11}"
 # Date-shape alternatives. The prior ``\d[\d /.\-]{6,12}\d`` was too loose:
@@ -62,7 +69,7 @@ _AMOUNT = r"[\d., ]{2,15}\d"
 
 #: Ordered so more specific fields claim their span first (e.g. ``Due Date``
 #: before ``Date``); the first match per field wins and claimed spans are not
-#: reused.
+#: reused. A second spec for the same field is a fallback.
 LABEL_SPECS: tuple[LabelSpec, ...] = (
     LabelSpec("iban", ("IBAN",), _IBAN),
     LabelSpec("bic", ("BIC/SWIFT", "SWIFT/BIC", "SWIFT", "BIC"), _BIC),
@@ -122,17 +129,20 @@ LABEL_SPECS: tuple[LabelSpec, ...] = (
             "Invoice Number",
             "Invoice No",
             "Invoice #",
-            "Invoice",
             "Factuurnummer",
             "Factuurnr",
-            "Factuur",
             "Rechnungsnummer",
             "Rechnung Nr",
-            "Facture",
+            "Numéro de facture",
+            "N° de facture",
+            "N° facture",
+            "Facture n°",
             "Bill No",
         ),
         _DOCNO,
     ),
+    # Fallback. Next to an explicit label a number may look like a date (12/03/2026).
+    LabelSpec("invoice_number", ("Invoice", "Factuur", "Facture"), _DOCNO_NOT_DATE),
     LabelSpec(
         "date_due",
         (
@@ -236,6 +246,8 @@ def find_labeled_fields(text: str) -> dict[str, LabeledMatch]:
     results: dict[str, LabeledMatch] = {}
     claimed: list[tuple[int, int]] = []
     for spec in LABEL_SPECS:
+        if spec.field in results:
+            continue
         for match in _compile(spec).finditer(text):
             span = (match.start(), match.end())
             if any(start < span[1] and span[0] < end for start, end in claimed):
