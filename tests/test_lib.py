@@ -42,6 +42,10 @@ needs_pdfplumber = unittest.skipIf(
     not have_pdfplumber(), reason="requires pdfplumber\n"
 )
 
+needs_pdftotext = unittest.skipUnless(
+    shutil.which("pdftotext"), reason="pdftotext (poppler) not installed"
+)
+
 
 def _extract_data_for_export() -> list[dict[str, Any]]:
     pdf_files = get_sample_files(".pdf")
@@ -61,7 +65,7 @@ class TestLIB(unittest.TestCase):
             )  # Check why logger.info is not working, for the time being using print
             self.assertTrue(isinstance(res, dict), "return is not a dict")
 
-    @unittest.skipUnless(shutil.which("pdftotext"), "pdftotext (poppler) not installed")
+    @needs_pdftotext
     def test_extract_data_pdftotext(self) -> None:
         pdf_files = get_sample_files(".pdf")
         for file in pdf_files:
@@ -147,6 +151,7 @@ class TestLIB(unittest.TestCase):
             else:
                 self.assertTrue(True)
 
+    @needs_pdftotext  # pdfium alone doesn't find the OYO invoice number
     def test_invoice2data_class(self) -> None:
         i2d = Invoice2Data()
         self.assertTrue(len(i2d.templates) > 0, "no built-in templates loaded")
@@ -171,6 +176,7 @@ class TestLIB(unittest.TestCase):
 class TestBackendCascade(unittest.TestCase):
     """Cover the input-backend cascade and template-declared ``input_module``."""
 
+    @needs_pdftotext
     def test_resolve_readers_default_cascade(self) -> None:
         from invoice2data.__main__ import DEFAULT_INPUT_READERS
         from invoice2data.__main__ import _resolve_readers
@@ -338,6 +344,7 @@ class TestBackendCascade(unittest.TestCase):
                 self.assertEqual(result["tax_lines"], [{"amount": 9.0}])
                 self.assertEqual(result["amount"], 54.0)
 
+    @needs_pdftotext
     def test_explicit_backend_bypasses_template_pin(self) -> None:
         from invoice2data.__main__ import extract_data
         from invoice2data.extract.loader import read_templates
