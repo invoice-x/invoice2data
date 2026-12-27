@@ -106,6 +106,7 @@ def extract(
 
     block = self["camelot"]
     rules = block if isinstance(block, list) else [block]
+    populated_fields: set[str] = set()
     for rule in rules:
         rule = dict(rule)
         field = rule.pop("field", "lines")
@@ -129,8 +130,14 @@ def extract(
             records.extend(_rows_to_records(table.data, header))
         apply_static_and_defaults(records, rule)
         logger.debug("camelot extracted %d row(s) into '%s'", len(records), field)
-        if records:
+        if not records:
+            continue
+        # Only append to rows produced by this call, not by a field parser or plugin.
+        if field in populated_fields:
+            output[field].extend(records)
+        else:
             output[field] = records
+            populated_fields.add(field)
 
 
 def _rows_to_records(rows: list[list[str]], header: bool) -> list[dict[str, Any]]:
