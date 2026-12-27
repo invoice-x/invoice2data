@@ -185,6 +185,11 @@ print(excalibur_to_camelot_yaml(rule_options, field="lines"))
 The output is a `camelot:` block (one entry per page) that drops straight into
 your template — pairs with the `invoice2data[camelot]` plugin.
 
+Rules that target the same field contribute rows in rule order. If page 1
+contains two bolts and page 2 contains five seals, the generated rules put
+both rows in `lines`, with the bolts first. Use a different `field` for a
+table you want to keep separate.
+
 ```{note}
 Excalibur is slow-cadence (v1.0.1 in January 2025, nothing since). A Jupyter
 notebook is a faster-iterating alternative for picking `table_areas` /
