@@ -107,8 +107,9 @@ from detected dates, amounts and IBAN/VAT/BIC, **and from common labels** — it
 recognises `label: value` pairs with multilingual synonyms (e.g. `BTW`/`VAT`,
 `KvK`/`CoC`/`Chamber of Commerce`, `Invoice No`/`Factuurnummer`), which lets it
 identify label-only fields like the Chamber-of-Commerce number (just digits) and
-anchor each regex on its label. It previews what each field captures, then writes
-a `.yml` after you confirm:
+anchor each regex on its label. If the total is printed with a decimal comma
+(`1.234,56`), the draft also sets `decimal_separator: ','`. It previews what each
+field captures, then writes a `.yml` after you confirm:
 
 ```bash
 invoice2data --new-template sample.pdf
