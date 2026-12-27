@@ -135,6 +135,59 @@ def test_extract_number_stops_at_apostrophe_that_is_not_a_separator() -> None:
     assert _extract_number("Q1\u20192026") == "1"
 
 
+@pytest.mark.parametrize(
+    ("printed", "expected"),
+    [
+        ("1.249,50-", "-1.249,50"),
+        ("1.249,50- EUR", "-1.249,50"),
+        ("1.249,50-€", "-1.249,50"),
+        ("EUR 1.249,50-", "-1.249,50"),
+        ("$1,716.96-", "-1,716.96"),
+        ("$.50-", "-.50"),
+        ("42,50\u2212", "-42,50"),
+        ("1050-\n", "-1050"),
+    ],
+)
+def test_extract_number_keeps_trailing_minus(printed: str, expected: str) -> None:
+    """SAP forms print the sign of a negative amount after the number."""
+    assert _extract_number(printed) == expected
+
+
+@pytest.mark.parametrize(
+    ("printed", "expected"),
+    [
+        # a dash that stands for zero cents
+        ("100,- EUR", "100"),
+        ("Fr. 100.-", "100"),
+        ("100,--", "100"),
+        ("100--", "100"),
+        # ranges, dates and compounds
+        ("10-20", "10"),
+        ("10- 20", "10"),
+        ("$5-$10", "5"),
+        ("5- EUR 10", "5"),
+        ("2026-12-14", "2026"),
+        ("5-pack", "5"),
+        ("19-Zoll", "19"),
+        ("2- und 3-adrig", "2"),
+        # any other text behind the dash
+        ("1.249,50-EUR", "1.249,50"),
+        ("1.249,50- eur", "1.249,50"),
+        ("1.050,00- 199,50-", "1.050,00"),
+        # a separate dash, and a minus on a later number
+        ("12.50 -", "12.50"),
+        ("10 Stk 5,00-", "10"),
+        # a sign in front of the number wins
+        ("-12.50-", "-12.50"),
+        ("+12.50-", "+12.50"),
+    ],
+)
+def test_extract_number_ignores_dash_that_is_not_a_trailing_minus(
+    printed: str, expected: str
+) -> None:
+    assert _extract_number(printed) == expected
+
+
 def test_extract_number_returns_input_on_no_digits() -> None:
     """No digits -> hand the value back unchanged.
 
@@ -183,6 +236,17 @@ def test_regex_parser_extract_number_negative_with_currency_symbol() -> None:
     text = "Balance -$1,716.96"
     result = regex_parser.parse(_TEMPLATE_STUB, "amount", settings, text)
     assert result == -1716.96
+
+
+@pytest.mark.parametrize("regex", [r"Gesamtbetrag\s+(.+)", r"Betrag\s+([\d.,]+-?)"])
+def test_regex_parser_extract_number_trailing_minus(regex: str) -> None:
+    """A credit note total printed as ``1.249,50-`` stays negative."""
+    options = {**_TEMPLATE_STUB.options, "decimal_separator": ","}
+    template = InvoiceTemplate({**_TEMPLATE_STUB, "options": options})
+    settings = {"regex": regex, "type": "float", "extract_number": True}
+    text = "Betrag 1.249,50- EUR\nGesamtbetrag 1.249,50- EUR"
+    result = regex_parser.parse(template, "amount", settings, text)
+    assert result == -1249.5
 
 
 @pytest.mark.parametrize(
