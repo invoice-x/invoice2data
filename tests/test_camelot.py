@@ -12,7 +12,9 @@ import types
 from typing import Any
 
 import pytest
+import yaml
 
+from invoice2data.extract.excalibur import excalibur_to_camelot_yaml
 from invoice2data.extract.plugins import camelot
 
 
@@ -80,6 +82,63 @@ def test_extract_list_of_rules(
     camelot.extract(template, "", output, "x.pdf")
     assert "lines" in output
     assert "tax_lines" in output
+
+
+def test_excalibur_pages_share_one_output_field(
+    mocker: "pytest_mock.MockerFixture",  # type: ignore[name-defined]  # noqa
+) -> None:
+    """Keep every page's rows in rule order, including repeated products."""
+    rule = {"flavor": "stream", "pages": {"2": {}, "1": {}}}
+    template = yaml.safe_load(excalibur_to_camelot_yaml(rule, field="lines"))
+    read_pdf = _fake_camelot(mocker, [])
+    read_pdf.side_effect = [
+        [_table([["name", "qty"], ["Bolt", "2"]])],
+        [_table([["name", "qty"], ["Seal", "5"], ["Bolt", "2"]])],
+    ]
+    output: dict[str, Any] = {}
+    camelot.extract(template, "", output, "x.pdf")
+
+    assert [call.kwargs["pages"] for call in read_pdf.call_args_list] == ["2", "1"]
+    assert output["lines"] == [
+        {"name": "Bolt", "qty": "2"},
+        {"name": "Seal", "qty": "5"},
+        {"name": "Bolt", "qty": "2"},
+    ]
+
+
+def test_extract_accumulates_only_its_own_rows_per_field(
+    mocker: "pytest_mock.MockerFixture",  # type: ignore[name-defined]  # noqa
+) -> None:
+    """Replace prior output once and keep each rule's settings local to its rows."""
+    previous = [{"name": "old"}]
+    output: dict[str, Any] = {"lines": previous}
+    template = {
+        "camelot": [
+            {"pages": "1"},
+            {"pages": "2", "static": {"source": "first"}},
+            {"pages": "3", "field": "other"},
+            {"pages": "4", "field": "lines", "defaults": {"source": "last"}},
+            {"pages": "5"},
+        ]
+    }
+    read_pdf = _fake_camelot(mocker, [])
+    read_pdf.side_effect = [
+        [],
+        [_table([["name"], ["Bolt"]])],
+        [_table([["name"], ["Other"]])],
+        [_table([["name"], ["Seal"]])],
+        [_table([["name"]])],
+    ]
+    camelot.extract(template, "", output, "x.pdf")
+
+    assert previous == [{"name": "old"}]
+    assert output == {
+        "lines": [
+            {"name": "Bolt", "source": "first"},
+            {"name": "Seal", "source": "last"},
+        ],
+        "other": [{"name": "Other"}],
+    }
 
 
 def test_extract_warns_on_unknown_option(
