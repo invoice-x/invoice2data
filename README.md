@@ -35,7 +35,7 @@
 | src/invoice2data/extract/plugins/\_\_interface\_\_.py |        0 |        0 |        0 |        0 |    100% |           |
 | src/invoice2data/extract/plugins/camelot.py           |       55 |        0 |       18 |        0 |    100% |           |
 | src/invoice2data/extract/plugins/lines.py             |        9 |        0 |        2 |        1 |     91% | 46-\>exit |
-| src/invoice2data/extract/plugins/tables.py            |       90 |       10 |       52 |        9 |     87% |47, 57, 67-\>60, 95, 121-122, 155, 161, 205-206, 217 |
+| src/invoice2data/extract/plugins/tables.py            |       92 |        6 |       56 |        6 |     92% |47, 67-\>60, 95, 121-122, 161, 221 |
 | src/invoice2data/extract/schema.py                    |       39 |        1 |       24 |        3 |     94% |136, 185-\>184, 188-\>187 |
 | src/invoice2data/extract/suggestions.py               |       19 |        0 |       10 |        0 |    100% |           |
 | src/invoice2data/extract/template\_builder.py         |       69 |        3 |       24 |        4 |     92% |95, 175, 210-\>208, 212 |
@@ -112,6 +112,7 @@
 | tests/test\_static.py                                 |       11 |        0 |        0 |        0 |    100% |           |
 | tests/test\_suggestions.py                            |       15 |        0 |        0 |        0 |    100% |           |
 | tests/test\_tables\_group\_single\_row.py             |       27 |        0 |        0 |        0 |    100% |           |
+| tests/test\_tables\_optional\_group.py                |       18 |        0 |        0 |        0 |    100% |           |
 | tests/test\_tax\_lines.py                             |       32 |        0 |        0 |        0 |    100% |           |
 | tests/test\_template\_builder.py                      |      109 |        0 |        0 |        0 |    100% |           |
 | tests/test\_template\_generator.py                    |       51 |        1 |        0 |        0 |     98% |        80 |
@@ -120,7 +121,7 @@
 | tests/test\_text\_cache.py                            |       39 |        0 |        0 |        0 |    100% |           |
 | tests/test\_unece\_uom.py                             |       45 |        0 |        0 |        0 |    100% |           |
 | tests/test\_validators.py                             |       28 |        0 |        0 |        0 |    100% |           |
-| **TOTAL**                                             | **5667** |  **162** | **1146** |  **122** | **96%** |           |
+| **TOTAL**                                             | **5687** |  **158** | **1150** |  **119** | **96%** |           |
 
 
 ## Setup coverage badge
