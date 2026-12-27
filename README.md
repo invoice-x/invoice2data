@@ -23,7 +23,7 @@
 | src/invoice2data/extract/candidates.py                |       59 |        4 |       20 |        3 |     91% |90-91, 125-\>123, 159, 161 |
 | src/invoice2data/extract/excalibur.py                 |       35 |        0 |       10 |        0 |    100% |           |
 | src/invoice2data/extract/invoice\_template.py         |      267 |       17 |      130 |       14 |     92% |118, 150, 155, 224, 230, 296, 333-\>317, 433, 442-443, 489-\>exit, 492-\>exit, 585, 594-595, 612-618, 645-646 |
-| src/invoice2data/extract/labels.py                    |       33 |        0 |        6 |        0 |    100% |           |
+| src/invoice2data/extract/labels.py                    |       36 |        0 |        8 |        0 |    100% |           |
 | src/invoice2data/extract/loader.py                    |      141 |        8 |       58 |        7 |     92% |129-133, 135-\>127, 171, 236-\>223, 279-283, 292-296, 302 |
 | src/invoice2data/extract/parsers/\_\_init\_\_.py      |        3 |        0 |        0 |        0 |    100% |           |
 | src/invoice2data/extract/parsers/\_\_interface\_\_.py |        0 |        0 |        0 |        0 |    100% |           |
@@ -89,7 +89,7 @@
 | tests/test\_issue\_608.py                             |       34 |        0 |        0 |        0 |    100% |           |
 | tests/test\_issue\_618.py                             |       11 |        0 |        0 |        0 |    100% |           |
 | tests/test\_issue\_652.py                             |      131 |        1 |        2 |        0 |     99% |       290 |
-| tests/test\_labels.py                                 |       51 |        0 |        4 |        0 |    100% |           |
+| tests/test\_labels.py                                 |       58 |        0 |        4 |        0 |    100% |           |
 | tests/test\_lib.py                                    |      246 |       18 |       40 |        6 |     92% |36-37, 55, 77-79, 116-118, 150, 354, 369, 403-411, 455 |
 | tests/test\_lines\_alternatives.py                    |       42 |        0 |        0 |        0 |    100% |           |
 | tests/test\_lines\_replace.py                         |       20 |        1 |        0 |        0 |     95% |        12 |
@@ -121,7 +121,7 @@
 | tests/test\_text\_cache.py                            |       39 |        0 |        0 |        0 |    100% |           |
 | tests/test\_unece\_uom.py                             |       45 |        0 |        0 |        0 |    100% |           |
 | tests/test\_validators.py                             |       28 |        0 |        0 |        0 |    100% |           |
-| **TOTAL**                                             | **5687** |  **158** | **1150** |  **119** | **96%** |           |
+| **TOTAL**                                             | **5697** |  **158** | **1152** |  **119** | **96%** |           |
 
 
 ## Setup coverage badge
