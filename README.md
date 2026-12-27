@@ -33,7 +33,7 @@
 | src/invoice2data/extract/parsers/static.py            |        9 |        0 |        2 |        0 |    100% |           |
 | src/invoice2data/extract/plugins/\_\_init\_\_.py      |        0 |        0 |        0 |        0 |    100% |           |
 | src/invoice2data/extract/plugins/\_\_interface\_\_.py |        0 |        0 |        0 |        0 |    100% |           |
-| src/invoice2data/extract/plugins/camelot.py           |       50 |        0 |       16 |        0 |    100% |           |
+| src/invoice2data/extract/plugins/camelot.py           |       55 |        0 |       18 |        0 |    100% |           |
 | src/invoice2data/extract/plugins/lines.py             |        9 |        0 |        2 |        1 |     91% | 46-\>exit |
 | src/invoice2data/extract/plugins/tables.py            |       90 |       10 |       52 |        9 |     87% |47, 57, 67-\>60, 95, 121-122, 155, 161, 205-206, 217 |
 | src/invoice2data/extract/schema.py                    |       39 |        1 |       24 |        3 |     94% |136, 185-\>184, 188-\>187 |
@@ -65,7 +65,7 @@
 | tests/test\_ai.py                                     |       56 |        0 |        4 |        0 |    100% |           |
 | tests/test\_ai\_fallback.py                           |       34 |        1 |        0 |        0 |     97% |        41 |
 | tests/test\_area\_extraction.py                       |       44 |        0 |        0 |        0 |    100% |           |
-| tests/test\_camelot.py                                |       83 |        6 |        2 |        1 |     92% |   180-188 |
+| tests/test\_camelot.py                                |      103 |        6 |        2 |        1 |     93% |   239-247 |
 | tests/test\_candidates.py                             |       48 |        0 |        2 |        0 |    100% |           |
 | tests/test\_cli.py                                    |      280 |        8 |       68 |        9 |     95% |66-\>65, 160, 189, 216, 389, 421, 455, 461, 556 |
 | tests/test\_cli\_logging.py                           |       33 |        0 |        0 |        0 |    100% |           |
@@ -120,7 +120,7 @@
 | tests/test\_text\_cache.py                            |       39 |        0 |        0 |        0 |    100% |           |
 | tests/test\_unece\_uom.py                             |       45 |        0 |        0 |        0 |    100% |           |
 | tests/test\_validators.py                             |       28 |        0 |        0 |        0 |    100% |           |
-| **TOTAL**                                             | **5578** |  **162** | **1140** |  **122** | **96%** |           |
+| **TOTAL**                                             | **5603** |  **162** | **1142** |  **122** | **96%** |           |
 
 
 ## Setup coverage badge
