@@ -56,6 +56,14 @@ def test_generate_template_keeps_the_decimal_sign(
     assert InvoiceTemplate(template).parse_number(printed) == 121.0
 
 
+@pytest.mark.parametrize("printed", ["1'234,56", "1\u00a0234,56", "1\u202f234,56"])
+def test_generate_template_keeps_the_decimal_sign_of_groups(printed: str) -> None:
+    text = SAMPLE.replace("121.00", printed)
+    template = generate_template(text, provider=MockProvider({}))
+    assert template["options"] == {"decimal_separator": ","}
+    assert InvoiceTemplate(template).parse_number(printed) == 1234.56
+
+
 def test_preview_template_captures_values() -> None:
     template = {
         "fields": {

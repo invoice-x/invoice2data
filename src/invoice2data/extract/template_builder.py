@@ -13,6 +13,7 @@ import yaml
 
 from .candidates import Candidate
 from .candidates import find_candidates
+from .candidates import in_table_row
 from .labels import LabeledMatch
 from .labels import find_labeled_fields
 from .suggestions import suggest_fields
@@ -53,7 +54,36 @@ def _has_decimal_comma(text: str, amount: Candidate) -> bool:
     Returns:
         bool: True for ``1.234,56``, False for ``1,234.56``.
     """
-    return re.match(_COMMA_AMOUNT, text[amount.start :]) is not None
+    value = re.sub(r"[\s'\u2019]", " ", amount.value)
+    return re.match(_COMMA_AMOUNT, value + text[amount.end :]) is not None
+
+
+def _value_pattern(text: str, candidate: Candidate) -> str:
+    """Return the pattern for a candidate's value, with the sample's group sign.
+
+    Args:
+        text (str): The full document text.
+        candidate (Candidate): The candidate whose value to capture.
+
+    Returns:
+        str: The pattern of the candidate's kind. An amount grouped by apostrophes
+            or spaces, such as ``1'234.56``, gets one that accepts these groups.
+    """
+    pattern = _VALUE_PATTERNS.get(candidate.kind, r"\S+")
+    if candidate.kind != "amount":
+        return pattern
+    if re.search(r"['\u2019]", candidate.value):
+        return r"[\d.,'\u2019]+"
+    # Escaped, because a no-break space looks like an ordinary one in the YAML file.
+    if re.search(r"[\xa0\u202f]", candidate.value):
+        return rf"\d{{1,3}}(?:[\xa0\u202f]\d{{3}})+[.,]\d{{2}}|{pattern}"
+    # With a decimal comma, _COMMA_AMOUNT already accepts ordinary spaces.
+    space_grouped = r"\d{1,3}(?: \d{3})+\.\d{2}"
+    if re.fullmatch(space_grouped, candidate.value) and not in_table_row(
+        text, candidate.end
+    ):
+        return rf"{space_grouped}|{pattern}"
+    return pattern
 
 
 def decimal_options(text: str, amount: Candidate | None) -> dict[str, Any]:
@@ -87,7 +117,7 @@ def field_regex_from_candidate(text: str, candidate: Candidate) -> str:
     """
     line_start = text.rfind("\n", 0, candidate.start) + 1
     prefix = text[line_start : candidate.start].strip()
-    value_pattern = _VALUE_PATTERNS.get(candidate.kind, r"\S+")
+    value_pattern = _value_pattern(text, candidate)
     if candidate.kind == "amount" and _has_decimal_comma(text, candidate):
         value_pattern = rf"{_COMMA_AMOUNT}|{value_pattern}"
     if prefix:

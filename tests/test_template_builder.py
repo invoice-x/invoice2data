@@ -9,6 +9,8 @@ from click.testing import CliRunner
 from invoice2data.__main__ import main
 from invoice2data.ai.template_generator import preview_template
 from invoice2data.extract.candidates import find_candidates
+from invoice2data.extract.invoice_template import InvoiceTemplate
+from invoice2data.extract.loader import prepare_template
 from invoice2data.extract.template_builder import field_regex_from_candidate
 from invoice2data.extract.template_builder import suggested_template
 from invoice2data.extract.template_builder import to_yaml
@@ -257,3 +259,95 @@ def test_draft_with_both_signs_follows_the_total() -> None:
     comma = suggested_template("ACME\nUnit: 9.50\nTotal: 19,00\n")
     assert "options" not in point
     assert comma["options"] == {"decimal_separator": ","}
+
+
+def _read_with_draft(sample: str, invoice: str) -> float:
+    """Draft from ``sample`` in memory, then read the amount of ``invoice``."""
+    saved = yaml.safe_load(to_yaml(suggested_template(sample)))
+    draft = prepare_template({**saved, "template_name": "draft.yml"})
+    assert draft is not None
+    amount: float = InvoiceTemplate(draft).extract(invoice, "", None)["amount"]
+    return amount
+
+
+@pytest.mark.parametrize(
+    ("printed", "after", "expected"),
+    [
+        ("1 234.56", "", 1234.56),
+        ("12 345 678.90", "", 12345678.9),
+        ("1 800.00", " EUR", 1800.0),
+        ("950.00", "", 950.0),
+        # A number next to the amount is not part of it.
+        ("1 234.56", " 789.00", 1234.56),
+        ("950.00", " 500 pcs", 950.0),
+    ],
+)
+@pytest.mark.parametrize(
+    ("group", "decimal"),
+    [
+        ("'", "."),
+        ("\u2019", "."),
+        ("'", ","),
+        (" ", "."),
+        ("\u00a0", ","),
+        ("\u202f", ","),
+        ("\u202f", "."),
+    ],
+)
+def test_draft_from_grouped_total_reads_next_invoice(
+    group: str, decimal: str, printed: str, after: str, expected: float
+) -> None:
+    """A draft from ``1'234.56`` or ``1 234.56`` also reads larger and smaller ones."""
+    signs = str.maketrans({" ": group, ".": decimal})
+    invoice = SAMPLE.replace("121.00", printed.translate(signs) + after)
+    for total in ("1 234.56", "12 345 678.90"):
+        sample = SAMPLE.replace("121.00", total.translate(signs))
+        assert _read_with_draft(sample, invoice) == expected
+
+
+def test_draft_from_apostrophes_reads_whole_francs() -> None:
+    """Swiss totals often print a dash, or nothing, instead of the cents."""
+    sample = SAMPLE.replace("121.00", "1'234.56")
+    assert _read_with_draft(sample, SAMPLE.replace("121.00", "1'800.-")) == 1800.0
+
+
+def test_no_break_space_is_visible_in_the_draft() -> None:
+    """A no-break space looks like a space in YAML, so the draft escapes it."""
+    draft = to_yaml(suggested_template(SAMPLE.replace("121.00", "1\u202f234,56")))
+    assert draft.isascii()
+
+
+@pytest.mark.parametrize(
+    ("line", "expected"),
+    [
+        ("Plots: 100 250'000.00", 250000.0),
+        ("Total '26 1'234.56", 1234.56),
+        # Numbers on two lines or in two tabbed columns are not one amount.
+        ("Unit: 3\n150.00\nTotal: 121.00", 121.0),
+        ("Unit: 3\t150.00\nTotal: 121.00", 121.0),
+        ("Unit: 2 150\u202f000.00\nTotal: 121.00", 121.0),
+        ("Unit: 2\u00a0150,000.00\nTotal: 121.00", 121.0),
+        ("Unit: 1\u00a0278.61 40.39 319.00\nTotal: 319.00", 319.0),
+        ("Total: 1 234.56\nPaid: 100.00", 1234.56),
+        # A quantity one space before a price is no problem below a larger total.
+        ("Unit: 2 150.00\nTotal: 4300.00", 4300.0),
+    ],
+)
+def test_draft_does_not_join_separate_numbers(line: str, expected: float) -> None:
+    text = SAMPLE.replace("Total: 121.00", line)
+    assert _read_with_draft(text, text) == expected
+
+
+def test_draft_does_not_join_quantity_and_price() -> None:
+    """In a table row, the space after the quantity is not a group sign."""
+    draft = suggested_template("ACME\nTotal 1 278.61 40.39 319.00\n")
+    assert draft["fields"]["amount"] == r"Total\s*([\d.,]+)"
+
+
+@pytest.mark.parametrize("printed", ["121,00", "1.234,56", "1 234,56"])
+def test_draft_with_decimal_comma_is_unchanged(printed: str) -> None:
+    draft = suggested_template(SAMPLE.replace("121.00", printed))
+    assert draft["options"] == {"decimal_separator": ","}
+    assert draft["fields"]["amount"] == (
+        r"Total:\s*((?:\d{1,3}(?: \d{3})+|[\d.]+),\d{2}(?![.,]?\d)|[\d.,]+)"
+    )
