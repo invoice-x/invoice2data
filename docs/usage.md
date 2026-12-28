@@ -107,14 +107,20 @@ from detected dates, amounts and IBAN/VAT/BIC, **and from common labels** — it
 recognises `label: value` pairs with multilingual synonyms (e.g. `BTW`/`VAT`,
 `KvK`/`CoC`/`Chamber of Commerce`, `Invoice No`/`Factuurnummer`), which lets it
 identify label-only fields like the Chamber-of-Commerce number (just digits) and
-anchor each regex on its label. It previews what each field captures, then writes
-a `.yml` after you confirm:
+anchor each regex on its label. If the total is printed with a decimal comma
+(`1.234,56`), the draft also sets `decimal_separator: ','`. It previews what each
+field captures, then writes a `.yml` after you confirm:
 
 ```bash
 invoice2data --new-template sample.pdf
 invoice2data --new-template sample.pdf --ai            # draft with a configured LLM instead
 invoice2data --new-template sample.pdf --interactive   # review/edit each field via prompts
 ```
+
+When the sample uses a month name, the draft keeps the date order. For example,
+a template drafted from `6 September 2026` also matches `11 October 2026`.
+English month names work with the default installation. For French month names
+such as `12 février 2026`, install `invoice2data[dateparser]`.
 
 With `--interactive`, the builder walks you through each drafted field — showing
 what it captures (after cleanup) and letting you keep, edit the regex, or skip it
@@ -184,6 +190,11 @@ print(excalibur_to_camelot_yaml(rule_options, field="lines"))
 
 The output is a `camelot:` block (one entry per page) that drops straight into
 your template — pairs with the `invoice2data[camelot]` plugin.
+
+Rules that target the same field contribute rows in rule order. If page 1
+contains two bolts and page 2 contains five seals, the generated rules put
+both rows in `lines`, with the bolts first. Use a different `field` for a
+table you want to keep separate.
 
 ```{note}
 Excalibur is slow-cadence (v1.0.1 in January 2025, nothing since). A Jupyter

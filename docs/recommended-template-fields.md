@@ -176,6 +176,10 @@ locale-aware via `parse_number`. An amount printed without its leading zero
 (`.50`, `$.50`, `-,50`) keeps its decimal separator, while the point of an
 abbreviation (`Rs.50`) is dropped.
 
+A minus sign printed directly after the number, as SAP forms do (`1.249,50-`,
+`1.249,50- EUR`), makes the value negative. Include the sign in the capturing
+group. The dash in `100,-` stands for zero cents and is not a sign.
+
 ```yaml
 fields:
   qty:
