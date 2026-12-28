@@ -22,7 +22,7 @@
 | src/invoice2data/extract/\_regex.py                   |       64 |        0 |       14 |        0 |    100% |           |
 | src/invoice2data/extract/candidates.py                |       60 |        4 |       20 |        3 |     91% |94-95, 129-\>127, 163, 165 |
 | src/invoice2data/extract/excalibur.py                 |       35 |        0 |       10 |        0 |    100% |           |
-| src/invoice2data/extract/invoice\_template.py         |      270 |       14 |      132 |       13 |     93% |118, 150, 155, 224, 230, 296, 333-\>317, 433, 442-443, 489-\>exit, 492-\>exit, 585, 594-595, 648-649 |
+| src/invoice2data/extract/invoice\_template.py         |      267 |       17 |      130 |       14 |     92% |118, 150, 155, 224, 230, 296, 333-\>317, 433, 442-443, 489-\>exit, 492-\>exit, 585, 594-595, 612-618, 645-646 |
 | src/invoice2data/extract/labels.py                    |       36 |        0 |        8 |        0 |    100% |           |
 | src/invoice2data/extract/loader.py                    |      141 |        8 |       58 |        7 |     92% |129-133, 135-\>127, 171, 236-\>223, 279-283, 292-296, 302 |
 | src/invoice2data/extract/parsers/\_\_init\_\_.py      |        3 |        0 |        0 |        0 |    100% |           |
@@ -59,7 +59,7 @@
 | src/invoice2data/output/\_\_init\_\_.py               |       17 |        0 |        4 |        0 |    100% |           |
 | src/invoice2data/output/to\_csv.py                    |       46 |        2 |       22 |        2 |     94% |    61, 86 |
 | src/invoice2data/output/to\_json.py                   |       18 |        0 |       10 |        0 |    100% |           |
-| src/invoice2data/output/to\_xml.py                    |       40 |        1 |       18 |        2 |     95% |30, 77-\>exit |
+| src/invoice2data/output/to\_xml.py                    |       39 |        1 |       18 |        2 |     95% |30, 77-\>exit |
 | tests/\_\_init\_\_.py                                 |        0 |        0 |        0 |        0 |    100% |           |
 | tests/common.py                                       |       17 |        0 |        8 |        0 |    100% |           |
 | tests/test\_ai.py                                     |       56 |        0 |        4 |        0 |    100% |           |
@@ -99,7 +99,7 @@
 | tests/test\_main\_helpers.py                          |       47 |        0 |        0 |        0 |    100% |           |
 | tests/test\_ocrmypdf.py                               |       30 |        0 |        0 |        0 |    100% |           |
 | tests/test\_output\_stdout.py                         |       20 |        0 |        0 |        0 |    100% |           |
-| tests/test\_output\_xml.py                            |       42 |        0 |        0 |        0 |    100% |           |
+| tests/test\_output\_xml.py                            |       25 |        0 |        0 |        0 |    100% |           |
 | tests/test\_paddleocr.py                              |       32 |        0 |        0 |        0 |    100% |           |
 | tests/test\_page\_ranges.py                           |       84 |        0 |        0 |        0 |    100% |           |
 | tests/test\_pdf\_backends.py                          |       39 |        0 |        0 |        0 |    100% |           |
@@ -113,7 +113,7 @@
 | tests/test\_suggestions.py                            |       15 |        0 |        0 |        0 |    100% |           |
 | tests/test\_tables\_group\_single\_row.py             |       27 |        0 |        0 |        0 |    100% |           |
 | tests/test\_tables\_optional\_group.py                |       18 |        0 |        0 |        0 |    100% |           |
-| tests/test\_tax\_lines.py                             |       42 |        0 |        0 |        0 |    100% |           |
+| tests/test\_tax\_lines.py                             |       32 |        0 |        0 |        0 |    100% |           |
 | tests/test\_template\_builder.py                      |      120 |        0 |        0 |        0 |    100% |           |
 | tests/test\_template\_generator.py                    |       51 |        1 |        0 |        0 |     98% |        80 |
 | tests/test\_template\_rot.py                          |       63 |        3 |       24 |        2 |     94% |80-\>exit, 97, 121-122 |
@@ -122,7 +122,7 @@
 | tests/test\_text\_cache.py                            |       39 |        0 |        0 |        0 |    100% |           |
 | tests/test\_unece\_uom.py                             |       45 |        0 |        0 |        0 |    100% |           |
 | tests/test\_validators.py                             |       28 |        0 |        0 |        0 |    100% |           |
-| **TOTAL**                                             | **5765** |  **155** | **1160** |  **118** | **96%** |           |
+| **TOTAL**                                             | **5734** |  **158** | **1158** |  **119** | **96%** |           |
 
 
 ## Setup coverage badge
