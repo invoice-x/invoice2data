@@ -67,7 +67,7 @@
             <a id="nextFileLink" class="nav" href="z_d6af57743e8aafe4_text_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-27 17:13 +0000
+            created at 2026-12-28 12:01 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -313,8 +313,10 @@
     <p class="run"><span class="n"><a id="t229" href="#t229">229</a></span><span class="t">        <span class="key">if</span> <span class="nam">line</span><span class="op">.</span><span class="nam">startswith</span><span class="op">(</span><span class="str">&quot;Error&quot;</span><span class="op">)</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t230" href="#t230">230</a></span><span class="t">            <span class="key">raise</span> <span class="nam">OSError</span><span class="op">(</span><span class="nam">lang_error</span><span class="op">(</span><span class="nam">output</span><span class="op">)</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t231" href="#t231">231</a></span><span class="t">    <span class="nam">_header</span><span class="op">,</span> <span class="op">*</span><span class="nam">rest</span> <span class="op">=</span> <span class="nam">output</span><span class="op">.</span><span class="nam">splitlines</span><span class="op">(</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t232" href="#t232">232</a></span><span class="t">    <span class="nam">langlist</span><span class="op">:</span> <span class="nam">set</span><span class="op">[</span><span class="nam">str</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="nam">lang</span><span class="op">.</span><span class="nam">strip</span><span class="op">(</span><span class="op">)</span> <span class="key">for</span> <span class="nam">lang</span> <span class="key">in</span> <span class="nam">rest</span><span class="op">}</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t233" href="#t233">233</a></span><span class="t">    <span class="key">return</span> <span class="str">&quot;+&quot;</span><span class="op">.</span><span class="nam">join</span><span class="op">(</span><span class="nam">map</span><span class="op">(</span><span class="nam">str</span><span class="op">,</span> <span class="nam">langlist</span><span class="op">)</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t232" href="#t232">232</a></span><span class="t">    <span class="com"># Tesseract uses the first language as its main model. Keep the listed</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t233" href="#t233">233</a></span><span class="t">    <span class="com"># order and exclude the orientation and script detection model (osd).</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t234" href="#t234">234</a></span><span class="t">    <span class="nam">languages</span> <span class="op">=</span> <span class="op">(</span><span class="nam">lang</span> <span class="key">for</span> <span class="nam">lang</span> <span class="key">in</span> <span class="nam">map</span><span class="op">(</span><span class="nam">str</span><span class="op">.</span><span class="nam">strip</span><span class="op">,</span> <span class="nam">rest</span><span class="op">)</span> <span class="key">if</span> <span class="nam">lang</span> <span class="key">and</span> <span class="nam">lang</span> <span class="op">!=</span> <span class="str">&quot;osd&quot;</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t235" href="#t235">235</a></span><span class="t">    <span class="key">return</span> <span class="str">&quot;+&quot;</span><span class="op">.</span><span class="nam">join</span><span class="op">(</span><span class="nam">dict</span><span class="op">.</span><span class="nam">fromkeys</span><span class="op">(</span><span class="nam">languages</span><span class="op">)</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
 </main>
 <footer>
     <div class="content">
@@ -324,7 +326,7 @@
             <a class="nav" href="z_d6af57743e8aafe4_text_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-27 17:13 +0000
+            created at 2026-12-28 12:01 +0000
         </p>
     </div>
 </footer>
