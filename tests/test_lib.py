@@ -176,18 +176,18 @@ class TestLIB(unittest.TestCase):
 class TestBackendCascade(unittest.TestCase):
     """Cover the input-backend cascade and template-declared ``input_module``."""
 
-    @needs_pdftotext
     def test_resolve_readers_default_cascade(self) -> None:
-        from invoice2data.__main__ import DEFAULT_INPUT_READERS
         from invoice2data.__main__ import _resolve_readers
         from invoice2data.input import pdfium
 
-        readers = _resolve_readers("x.pdf", None)
-        # pdfium leads the default cascade (fast), pdftotext is the fallback;
-        # every reader is an available member of the configured default list.
-        self.assertEqual(readers[0], pdfium)
-        self.assertIn(pdftotext, readers)
-        self.assertTrue(all(r in DEFAULT_INPUT_READERS for r in readers))
+        # Exercise the reader order independently of the host's installed tools.
+        for available in ([pdfium, pdftotext], [pdfium], [pdftotext], []):
+            with self.subTest(available=available), mock.patch(
+                "invoice2data.api.is_available", side_effect=available.__contains__
+            ):
+                # With no available readers, the resolver still tries pdftotext.
+                expected = available or [pdftotext]
+                self.assertEqual(_resolve_readers("x.pdf", None), expected)
 
     def test_resolve_readers_txt_uses_text_backend(self) -> None:
         from invoice2data.__main__ import _resolve_readers
