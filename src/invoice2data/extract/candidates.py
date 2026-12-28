@@ -66,8 +66,6 @@ _AMOUNT_RE = re.compile(
     r"|(?<![\d.,])\d{1,3}(?:['\u2019]\d{3})+[.,]\d{2}(?!\d)"  # Swiss: 1'234.56
     r"|(?<![\d.,])\d+[.,]\d{2}(?!\d)"  # plain: 1234.56 / 12,50
 )
-# One amount grouped by a single kind of no-break space or apostrophe.
-_SIGN_GROUPED_RE = re.compile(r"\d{1,3}([\xa0\u202f'\u2019])\d{3}(?:\1\d{3})*[.,]\d{2}")
 # Contiguous identifier tokens (VAT, BIC, IBAN written without spaces).
 _TOKEN_RE = re.compile(r"\b[A-Z0-9]{5,40}\b")
 # IBANs printed in space-separated groups of 2-4 (mandatory single spaces, so it
@@ -79,8 +77,7 @@ def _to_float(raw: str) -> float | None:
     """Parse a monetary string to a float, guessing the decimal separator.
 
     The separator that appears last is treated as the decimal mark; the other is
-    stripped as a thousands separator. Spaces and apostrophes that group the digits
-    are stripped too, but a tab or line break is not: it separates two numbers.
+    stripped as a thousands separator. Apostrophes (``1'234.56``) are stripped too.
 
     Args:
         raw (str): The matched amount substring.
@@ -88,9 +85,7 @@ def _to_float(raw: str) -> float | None:
     Returns:
         float | None: The parsed value, or None if it cannot be parsed.
     """
-    value = raw.replace(" ", "")
-    if _SIGN_GROUPED_RE.fullmatch(raw):
-        value = re.sub(r"[^\d.,]", "", raw)
+    value = re.sub(r"[ '\u2019]", "", raw)
     if value.rfind(",") > value.rfind("."):
         value = value.replace(".", "").replace(",", ".")
     else:
@@ -99,22 +94,6 @@ def _to_float(raw: str) -> float | None:
         return float(value)
     except ValueError:
         return None
-
-
-def in_table_row(text: str, end: int) -> bool:
-    """Tell whether another amount follows on the same line.
-
-    The space in ``1 278.61 40.39 319.00`` separates a quantity from a price, so a
-    space in such a row is no safe group sign.
-
-    Args:
-        text (str): The document's extracted text.
-        end (int): End offset of the amount to look at.
-
-    Returns:
-        bool: True if a number with two decimals follows before the line ends.
-    """
-    return re.match(r".*?\d[.,]\d{2}(?!\d)", text[end:]) is not None
 
 
 def find_dates(text: str) -> list[Candidate]:
@@ -147,8 +126,6 @@ def find_amounts(text: str) -> list[Candidate]:
     """
     candidates = []
     for match in _AMOUNT_RE.finditer(text):
-        if re.search(r"[\xa0\u202f]", match[0]) and in_table_row(text, match.end()):
-            continue
         parsed = _to_float(match.group())
         if parsed is not None:
             candidates.append(

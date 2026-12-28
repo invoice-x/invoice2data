@@ -312,16 +312,12 @@ def _read_with_draft(sample: str, invoice: str) -> float:
         ("'", "."),
         ("\u2019", "."),
         ("'", ","),
-        (" ", "."),
-        ("\u00a0", ","),
-        ("\u202f", ","),
-        ("\u202f", "."),
     ],
 )
 def test_draft_from_grouped_total_reads_next_invoice(
     group: str, decimal: str, printed: str, after: str, expected: float
 ) -> None:
-    """A draft from ``1'234.56`` or ``1 234.56`` also reads larger and smaller ones."""
+    """A draft from ``1'234.56`` also reads larger and smaller totals."""
     signs = str.maketrans({" ": group, ".": decimal})
     invoice = SAMPLE.replace("121.00", printed.translate(signs) + after)
     for total in ("1 234.56", "12 345 678.90"):
@@ -335,37 +331,16 @@ def test_draft_from_apostrophes_reads_whole_francs() -> None:
     assert _read_with_draft(sample, SAMPLE.replace("121.00", "1'800.-")) == 1800.0
 
 
-def test_no_break_space_is_visible_in_the_draft() -> None:
-    """A no-break space looks like a space in YAML, so the draft escapes it."""
-    draft = to_yaml(suggested_template(SAMPLE.replace("121.00", "1\u202f234,56")))
-    assert draft.isascii()
-
-
 @pytest.mark.parametrize(
     ("line", "expected"),
     [
         ("Plots: 100 250'000.00", 250000.0),
         ("Total '26 1'234.56", 1234.56),
-        # Numbers on two lines or in two tabbed columns are not one amount.
-        ("Unit: 3\n150.00\nTotal: 121.00", 121.0),
-        ("Unit: 3\t150.00\nTotal: 121.00", 121.0),
-        ("Unit: 2 150\u202f000.00\nTotal: 121.00", 121.0),
-        ("Unit: 2\u00a0150,000.00\nTotal: 121.00", 121.0),
-        ("Unit: 1\u00a0278.61 40.39 319.00\nTotal: 319.00", 319.0),
-        ("Total: 1 234.56\nPaid: 100.00", 1234.56),
-        # A quantity one space before a price is no problem below a larger total.
-        ("Unit: 2 150.00\nTotal: 4300.00", 4300.0),
     ],
 )
 def test_draft_does_not_join_separate_numbers(line: str, expected: float) -> None:
     text = SAMPLE.replace("Total: 121.00", line)
     assert _read_with_draft(text, text) == expected
-
-
-def test_draft_does_not_join_quantity_and_price() -> None:
-    """In a table row, the space after the quantity is not a group sign."""
-    draft = suggested_template("ACME\nTotal 1 278.61 40.39 319.00\n")
-    assert draft["fields"]["amount"] == r"Total\s*([\d.,]+)"
 
 
 @pytest.mark.parametrize("printed", ["121,00", "1.234,56", "1 234,56"])

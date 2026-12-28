@@ -108,9 +108,9 @@ recognises `label: value` pairs with multilingual synonyms (e.g. `BTW`/`VAT`,
 `KvK`/`CoC`/`Chamber of Commerce`, `Invoice No`/`Factuurnummer`), which lets it
 identify label-only fields like the Chamber-of-Commerce number (just digits) and
 anchor each regex on its label. If the total is printed with a decimal comma
-(`1.234,56`), the draft also sets `decimal_separator: ','`. Totals grouped by
-apostrophes (`1'234.56`) or spaces (`1 234.56`) are read as one number. It previews
-what each field captures, then writes a `.yml` after you confirm:
+(`1.234,56`), the draft also sets `decimal_separator: ','`. A total grouped by
+apostrophes (`1'234.56`) is read as one number. It previews what each field captures,
+then writes a `.yml` after you confirm:
 
 ```bash
 invoice2data --new-template sample.pdf
