@@ -117,6 +117,11 @@ invoice2data --new-template sample.pdf --ai            # draft with a configured
 invoice2data --new-template sample.pdf --interactive   # review/edit each field via prompts
 ```
 
+When the sample uses a month name, the draft keeps the date order. For example,
+a template drafted from `6 September 2026` also matches `11 October 2026`.
+English month names work with the default installation. For French month names
+such as `12 février 2026`, install `invoice2data[dateparser]`.
+
 With `--interactive`, the builder walks you through each drafted field — showing
 what it captures (after cleanup) and letting you keep, edit the regex, or skip it
 — then offers to add fields it didn't detect. Captured values are cleaned up

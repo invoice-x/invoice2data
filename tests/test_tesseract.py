@@ -208,13 +208,13 @@ def test_to_text_pdftotext_timeout_returns_empty(
     assert tesseract.to_text(str(pdf)) == ""  # graceful, not UnboundLocalError
 
 
-def test_get_languages_parses_list(
+def test_get_languages_preserves_order_and_skips_osd(
     mocker: "pytest_mock.MockerFixture",  # type: ignore[name-defined]  # noqa
 ) -> None:
     proc = MagicMock()
-    proc.stdout = "List of available languages (3):\neng\ndeu\nfra\n"
+    proc.stdout = "List of available languages (5):\n osd \nfra\n eng \n\nfra\ndeu\n"
     mocker.patch("invoice2data.input.tesseract.run", return_value=proc)
-    assert set(tesseract.get_languages().split("+")) == {"eng", "deu", "fra"}
+    assert tesseract.get_languages() == "fra+eng+deu"
 
 
 def test_get_languages_called_process_error(
