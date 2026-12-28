@@ -7,7 +7,7 @@ generation) consume these candidates to propose fields/regexes; the guided
 heuristics (AUTH-2) turn them into first-guess field assignments.
 
 Pure-Python: reuses the offline :mod:`validators` to type identifiers and
-``dateparser`` (already a dependency) to parse dates.
+:func:`._dates.parse_date` to parse dates.
 """
 
 import datetime
@@ -39,7 +39,7 @@ class Candidate:
     parsed: Any
 
 
-# Month-name alternation, case-insensitive. English full names + English/Dutch/
+# Month-name alternation, case-insensitive. English and French full names + English/Dutch/
 # German/French/Spanish/Italian common short forms. Deliberately narrow: a
 # generic ``[A-Za-z]{3,9}`` alt would match labels like "Date" or "Due" as
 # months and swallow adjacent digits, producing spurious "date" candidates.
@@ -47,15 +47,19 @@ _MONTH = (
     r"(?i:"
     r"jan(?:uary)?|feb(?:ruary)?|mar(?:ch|z)?|mrt|apr(?:il)?|may|"
     r"mai|mei|jun[ei]?|jul[yi]?|aug(?:ust)?|sep(?:t(?:ember)?)?|"
-    r"oct(?:ober)?|okt|nov(?:ember)?|dec(?:ember)?|dez|dic"
+    r"oct(?:ober)?|okt|nov(?:ember)?|dec(?:ember)?|dez|dic|"
+    r"janvier|février|mars|avril|juin|juillet|août|septembre|octobre|novembre|décembre"
     r")"
 )
-_DATE_RE = re.compile(
-    r"\b\d{1,4}[/.\-]\d{1,2}[/.\-]\d{1,4}\b"  # 2024-05-12, 12/05/2024, 06/09/26
+# Keep the two orders separate so a draft can reuse just the matching one.
+MONTH_NAME_DATE_PATTERNS = (
     # dd-mon-yyyy / dd mon yyyy / dd.mon.yyyy — separator can be dash, dot,
     # slash or whitespace so "6-sept-2026", "6.sep.2026", "6 Sept 2026" all hit.
-    rf"|\b\d{{1,2}}[\s.\-/]+{_MONTH}\.?[\s,.\-/]+\d{{2,4}}\b"
-    rf"|\b{_MONTH}\.?[\s.\-/]+\d{{1,2}},?[\s.\-/]+\d{{2,4}}\b"  # May 12, 2024
+    rf"\b\d{{1,2}}[\s.\-/]+{_MONTH}\.?[\s,.\-/]+\d{{2,4}}\b",
+    rf"\b{_MONTH}\.?[\s.\-/]+\d{{1,2}},?[\s.\-/]+\d{{2,4}}\b",  # May 12, 2024
+)
+_DATE_RE = re.compile(
+    r"\b\d{1,4}[/.\-]\d{1,2}[/.\-]\d{1,4}\b|" + "|".join(MONTH_NAME_DATE_PATTERNS)
 )
 _AMOUNT_RE = re.compile(
     r"(?<![\d.,])\d{1,3}(?:[.,\s]\d{3})+[.,]\d{2}(?!\d)"  # grouped: 1.234,56
@@ -120,7 +124,7 @@ def find_dates(text: str) -> list[Candidate]:
         text (str): The document's extracted text.
 
     Returns:
-        list[Candidate]: Date candidates whose value ``dateparser`` could parse.
+        list[Candidate]: Date candidates accepted by the date parser.
     """
     candidates = []
     for match in _DATE_RE.finditer(text):

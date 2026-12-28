@@ -11,6 +11,7 @@ from typing import Any
 
 import yaml
 
+from .candidates import MONTH_NAME_DATE_PATTERNS
 from .candidates import Candidate
 from .candidates import find_candidates
 from .candidates import in_table_row
@@ -106,7 +107,8 @@ def field_regex_from_candidate(text: str, candidate: Candidate) -> str:
     r"""Build a field regex anchored on the label preceding a candidate value.
 
     Uses the text before the value on its line as a literal anchor (with flexible
-    whitespace) plus a typed capture group, e.g. ``Date:\s*(\d[\d/.\-]+\d)``.
+    whitespace) plus a typed capture group, e.g. ``Date:\s*(\d[\d/.\-]+\d)``
+    for a numeric date. Dates with a month name keep the sample's word order.
 
     Args:
         text (str): The full document text.
@@ -120,6 +122,11 @@ def field_regex_from_candidate(text: str, candidate: Candidate) -> str:
     value_pattern = _value_pattern(text, candidate)
     if candidate.kind == "amount" and _has_decimal_comma(text, candidate):
         value_pattern = rf"{_COMMA_AMOUNT}|{value_pattern}"
+    elif candidate.kind == "date":
+        for pattern in MONTH_NAME_DATE_PATTERNS:
+            if re.fullmatch(pattern, candidate.value):
+                value_pattern = pattern
+                break
     if prefix:
         return rf"{_anchor(prefix)}\s*({value_pattern})"
     return rf"({value_pattern})"

@@ -34,6 +34,30 @@ def test_suggested_template_regexes_capture_via_preview() -> None:
     assert preview["amount"] == "121.00"
 
 
+@pytest.mark.parametrize(
+    ("date", "next_date"),
+    [
+        ("6 September 2026", "11 October 2026"),
+        ("May 12, 2026", "June 3, 2026"),
+        ("6-Sept-2026", "9-Oct-2026"),
+    ],
+)
+def test_draft_captures_month_names(date: str, next_date: str) -> None:
+    text = SAMPLE.replace("2024-05-07", date)
+    template = suggested_template(text)
+    assert preview_template(template, text)["date"] == date
+    saved = yaml.safe_load(to_yaml(template))
+    assert re.findall(saved["fields"]["date"], text.replace(date, next_date)) == [
+        next_date
+    ]
+
+
+def test_draft_captures_french_month_with_dateparser() -> None:
+    pytest.importorskip("dateparser")
+    text = SAMPLE.replace("Date: 2024-05-07", "Date de facture : 12 février 2026")
+    assert preview_template(suggested_template(text), text)["date"] == "12 février 2026"
+
+
 def test_field_regex_anchors_on_label() -> None:
     amount = next(c for c in find_candidates(SAMPLE) if c.kind == "amount")
     pattern = field_regex_from_candidate(SAMPLE, amount)
