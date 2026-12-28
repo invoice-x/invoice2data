@@ -59,7 +59,7 @@
 | src/invoice2data/output/\_\_init\_\_.py               |       17 |        0 |        4 |        0 |    100% |           |
 | src/invoice2data/output/to\_csv.py                    |       46 |        2 |       22 |        2 |     94% |    61, 86 |
 | src/invoice2data/output/to\_json.py                   |       18 |        0 |       10 |        0 |    100% |           |
-| src/invoice2data/output/to\_xml.py                    |       39 |        1 |       18 |        2 |     95% |30, 77-\>exit |
+| src/invoice2data/output/to\_xml.py                    |       40 |        1 |       18 |        2 |     95% |30, 77-\>exit |
 | tests/\_\_init\_\_.py                                 |        0 |        0 |        0 |        0 |    100% |           |
 | tests/common.py                                       |       17 |        0 |        8 |        0 |    100% |           |
 | tests/test\_ai.py                                     |       56 |        0 |        4 |        0 |    100% |           |
@@ -99,7 +99,7 @@
 | tests/test\_main\_helpers.py                          |       47 |        0 |        0 |        0 |    100% |           |
 | tests/test\_ocrmypdf.py                               |       30 |        0 |        0 |        0 |    100% |           |
 | tests/test\_output\_stdout.py                         |       20 |        0 |        0 |        0 |    100% |           |
-| tests/test\_output\_xml.py                            |       25 |        0 |        0 |        0 |    100% |           |
+| tests/test\_output\_xml.py                            |       42 |        0 |        0 |        0 |    100% |           |
 | tests/test\_paddleocr.py                              |       32 |        0 |        0 |        0 |    100% |           |
 | tests/test\_page\_ranges.py                           |       84 |        0 |        0 |        0 |    100% |           |
 | tests/test\_pdf\_backends.py                          |       39 |        0 |        0 |        0 |    100% |           |
@@ -122,7 +122,7 @@
 | tests/test\_text\_cache.py                            |       39 |        0 |        0 |        0 |    100% |           |
 | tests/test\_unece\_uom.py                             |       45 |        0 |        0 |        0 |    100% |           |
 | tests/test\_validators.py                             |       28 |        0 |        0 |        0 |    100% |           |
-| **TOTAL**                                             | **5747** |  **155** | **1160** |  **118** | **96%** |           |
+| **TOTAL**                                             | **5765** |  **155** | **1160** |  **118** | **96%** |           |
 
 
 ## Setup coverage badge
