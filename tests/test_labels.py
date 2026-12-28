@@ -2,6 +2,8 @@
 
 import re
 
+import pytest
+
 from invoice2data.extract.labels import find_labeled_fields
 from invoice2data.extract.template_builder import _labeled_regex
 from invoice2data.extract.template_builder import preview_field
@@ -95,3 +97,32 @@ def test_date_label_accepts_month_name_with_dashes() -> None:
         found = find_labeled_fields("Invoice Date: %s\n" % value)
         assert found.get("date") is not None, value
         assert found["date"].value == value, (value, found["date"].value)
+
+
+@pytest.mark.parametrize(
+    ("header", "number"),
+    [
+        ("Facture n° FA2026-001\nDate de facture : 05/03/2026", "FA2026-001"),
+        ("FACTURE 2026-03-0042\nDATE DE FACTURE : 05.03.2026", "2026-03-0042"),
+        ("Date of invoice: 2026-03-05\nInvoice No: INV-77", "INV-77"),
+        ("Datum factuur: 05-03-2026\nFactuurnummer: 20260077", "20260077"),
+        # An explicit label wins over the bare word (from compare/free_fiber.pdf).
+        ("Total facture 24.99\nFacture n°562044387", "562044387"),
+        # Next to an explicit label a number may look like a date.
+        ("Date of invoice: 28/03/2026\nInvoice No: 12/03/2026", "12/03/2026"),
+        ("Date de facture : 28/03/2026\nNuméro de facture : 12/03/2026", "12/03/2026"),
+        ("Date de facture : 28/03/2026\nN° de facture : 12/03/2026", "12/03/2026"),
+        ("Date facture : 28/03/2026\nN° facture : 12/03/2026", "12/03/2026"),
+    ],
+)
+def test_invoice_date_is_not_the_invoice_number(header: str, number: str) -> None:
+    """A bare "facture" must not capture the date in "Date de facture : ...".
+
+    Checked with ``findall``: extraction returns every match of the drafted regex.
+    """
+    match = find_labeled_fields(header)["invoice_number"]
+    assert re.findall(_labeled_regex(match), header) == [number]
+
+
+def test_invoice_date_alone_gives_no_invoice_number() -> None:
+    assert "invoice_number" not in find_labeled_fields("Date de facture : 05/03/2026")

@@ -11,6 +11,7 @@ from typing import Any
 
 import yaml
 
+from .candidates import MONTH_NAME_DATE_PATTERNS
 from .candidates import Candidate
 from .candidates import find_candidates
 from .labels import LabeledMatch
@@ -37,12 +38,47 @@ _VALUE_PATTERNS = {
     "bic": r"[A-Z]{6}[A-Z0-9]{2}(?:[A-Z0-9]{3})?",
 }
 
+#: An amount with a decimal comma, optionally grouped by dots or single spaces.
+#: What follows must not continue the number: the first comma in ``1,00,000.00``
+#: is a thousands separator.
+_COMMA_AMOUNT = r"(?:\d{1,3}(?: \d{3})+|[\d.]+),\d{2}(?![.,]?\d)"
+
+
+def _has_decimal_comma(text: str, amount: Candidate) -> bool:
+    """Tell whether an amount is printed with a decimal comma.
+
+    Args:
+        text (str): The full document text.
+        amount (Candidate): The amount candidate to look at.
+
+    Returns:
+        bool: True for ``1.234,56``, False for ``1,234.56``.
+    """
+    return re.match(_COMMA_AMOUNT, text[amount.start :]) is not None
+
+
+def decimal_options(text: str, amount: Candidate | None) -> dict[str, Any]:
+    """Return the template ``options`` needed to read the sample's amount.
+
+    Args:
+        text (str): The full document text.
+        amount (Candidate | None): The amount chosen as total, if any.
+
+    Returns:
+        dict[str, Any]: An ``options`` entry that sets the decimal comma, or an
+            empty dict when the default decimal point applies.
+    """
+    if amount is None or not _has_decimal_comma(text, amount):
+        return {}
+    return {"options": {"decimal_separator": ","}}
+
 
 def field_regex_from_candidate(text: str, candidate: Candidate) -> str:
     r"""Build a field regex anchored on the label preceding a candidate value.
 
     Uses the text before the value on its line as a literal anchor (with flexible
-    whitespace) plus a typed capture group, e.g. ``Date:\s*(\d[\d/.\-]+\d)``.
+    whitespace) plus a typed capture group, e.g. ``Date:\s*(\d[\d/.\-]+\d)``
+    for a numeric date. Dates with a month name keep the sample's word order.
 
     Args:
         text (str): The full document text.
@@ -54,6 +90,13 @@ def field_regex_from_candidate(text: str, candidate: Candidate) -> str:
     line_start = text.rfind("\n", 0, candidate.start) + 1
     prefix = text[line_start : candidate.start].strip()
     value_pattern = _VALUE_PATTERNS.get(candidate.kind, r"\S+")
+    if candidate.kind == "amount" and _has_decimal_comma(text, candidate):
+        value_pattern = rf"{_COMMA_AMOUNT}|{value_pattern}"
+    elif candidate.kind == "date":
+        for pattern in MONTH_NAME_DATE_PATTERNS:
+            if re.fullmatch(pattern, candidate.value):
+                value_pattern = pattern
+                break
     if prefix:
         return rf"{_anchor(prefix)}\s*({value_pattern})"
     return rf"({value_pattern})"
@@ -184,7 +227,8 @@ def suggested_template(text: str) -> dict[str, Any]:
 
     Returns:
         dict[str, Any]: A template dict with ``issuer``, ``keywords`` and
-            ``fields`` (canonical field name -> regex).
+            ``fields`` (canonical field name -> regex), plus ``options`` when
+            the amount has a decimal comma.
     """
     suggestions = suggest_fields(find_candidates(text))
     fields: dict[str, Any] = {
@@ -208,6 +252,7 @@ def suggested_template(text: str) -> dict[str, Any]:
         "issuer": issuer,
         "keywords": [keyword] if keyword else [],
         "fields": fields,
+        **decimal_options(text, suggestions.get("amount")),
     }
 
 

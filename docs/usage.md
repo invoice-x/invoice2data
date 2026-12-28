@@ -107,14 +107,20 @@ from detected dates, amounts and IBAN/VAT/BIC, **and from common labels** — it
 recognises `label: value` pairs with multilingual synonyms (e.g. `BTW`/`VAT`,
 `KvK`/`CoC`/`Chamber of Commerce`, `Invoice No`/`Factuurnummer`), which lets it
 identify label-only fields like the Chamber-of-Commerce number (just digits) and
-anchor each regex on its label. It previews what each field captures, then writes
-a `.yml` after you confirm:
+anchor each regex on its label. If the total is printed with a decimal comma
+(`1.234,56`), the draft also sets `decimal_separator: ','`. It previews what each
+field captures, then writes a `.yml` after you confirm:
 
 ```bash
 invoice2data --new-template sample.pdf
 invoice2data --new-template sample.pdf --ai            # draft with a configured LLM instead
 invoice2data --new-template sample.pdf --interactive   # review/edit each field via prompts
 ```
+
+When the sample uses a month name, the draft keeps the date order. For example,
+a template drafted from `6 September 2026` also matches `11 October 2026`.
+English month names work with the default installation. For French month names
+such as `12 février 2026`, install `invoice2data[dateparser]`.
 
 With `--interactive`, the builder walks you through each drafted field — showing
 what it captures (after cleanup) and letting you keep, edit the regex, or skip it
