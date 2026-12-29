@@ -63,6 +63,7 @@ _DATE_RE = re.compile(
 )
 _AMOUNT_RE = re.compile(
     r"(?<![\d.,])\d{1,3}(?:[.,\s]\d{3})+[.,]\d{2}(?!\d)"  # grouped: 1.234,56
+    r"|(?<![\d.,])\d{1,3}(?:['\u2019]\d{3})+[.,]\d{2}(?!\d)"  # Swiss: 1'234.56
     r"|(?<![\d.,])\d+[.,]\d{2}(?!\d)"  # plain: 1234.56 / 12,50
 )
 # Contiguous identifier tokens (VAT, BIC, IBAN written without spaces).
@@ -76,7 +77,7 @@ def _to_float(raw: str) -> float | None:
     """Parse a monetary string to a float, guessing the decimal separator.
 
     The separator that appears last is treated as the decimal mark; the other is
-    stripped as a thousands separator.
+    stripped as a thousands separator. Apostrophes (``1'234.56``) are stripped too.
 
     Args:
         raw (str): The matched amount substring.
@@ -84,7 +85,7 @@ def _to_float(raw: str) -> float | None:
     Returns:
         float | None: The parsed value, or None if it cannot be parsed.
     """
-    value = raw.replace(" ", "")
+    value = re.sub(r"[ '\u2019]", "", raw)
     if value.rfind(",") > value.rfind("."):
         value = value.replace(".", "").replace(",", ".")
     else:

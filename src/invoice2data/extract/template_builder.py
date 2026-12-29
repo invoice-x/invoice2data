@@ -54,7 +54,8 @@ def _has_decimal_comma(text: str, amount: Candidate) -> bool:
     Returns:
         bool: True for ``1.234,56``, False for ``1,234.56``.
     """
-    return re.match(_COMMA_AMOUNT, text[amount.start :]) is not None
+    value = re.sub(r"['\u2019]", " ", amount.value)
+    return re.match(_COMMA_AMOUNT, value + text[amount.end :]) is not None
 
 
 def decimal_options(text: str, amount: Candidate | None) -> dict[str, Any]:
@@ -90,6 +91,8 @@ def field_regex_from_candidate(text: str, candidate: Candidate) -> str:
     line_start = text.rfind("\n", 0, candidate.start) + 1
     prefix = text[line_start : candidate.start].strip()
     value_pattern = _VALUE_PATTERNS.get(candidate.kind, r"\S+")
+    if candidate.kind == "amount" and re.search(r"['\u2019]", candidate.value):
+        value_pattern = r"[\d.,'\u2019]+"
     if candidate.kind == "amount" and _has_decimal_comma(text, candidate):
         value_pattern = rf"{_COMMA_AMOUNT}|{value_pattern}"
     elif candidate.kind == "date":
