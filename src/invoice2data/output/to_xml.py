@@ -109,5 +109,5 @@ def write_to_file(
         dict_to_tags(tag_item, line, date_format)
 
     report = prettify(tag_data)
-    with open_output(path, ".xml") as xml_file:
+    with open_output(path, ".xml", encoding="utf-8") as xml_file:
         xml_file.write(report)

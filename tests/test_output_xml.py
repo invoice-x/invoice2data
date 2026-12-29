@@ -2,6 +2,7 @@
 
 import datetime
 from pathlib import Path
+from xml.etree import ElementTree
 from xml.parsers.expat import ExpatError
 
 import pytest
@@ -30,6 +31,26 @@ def test_xml_format_error_does_not_create_report(tmp_path: Path) -> None:
     with pytest.raises(ExpatError):
         to_xml.write_to_file([{"PO number": "K12"}], str(tmp_path / "report"))
     assert not (tmp_path / "report.xml").exists()
+
+
+def test_xml_is_utf8_with_a_non_utf8_locale(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The report has no encoding declaration, so it has to be UTF-8."""
+    original_open = Path.open
+
+    def cp1252_open(path, mode="r", buffering=-1, encoding=None, *args):
+        if "b" not in mode and encoding in (None, "locale"):
+            encoding = "cp1252"  # the default on western European Windows
+        return original_open(path, mode, buffering, encoding, *args)
+
+    monkeypatch.setattr(Path, "open", cp1252_open)
+    target = tmp_path / "out.xml"
+    to_xml.write_to_file([{"issuer": "Müller", "city": "Łódź"}], str(target))
+
+    item = ElementTree.parse(target).find("item")  # noqa: S314
+    assert item.findtext("issuer") == "Müller"
+    assert item.findtext("city") == "Łódź"
 
 
 def test_xml_handles_all_value_types(tmp_path: Path) -> None:
