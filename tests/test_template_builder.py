@@ -309,6 +309,7 @@ def _read_with_draft(sample: str, invoice: str) -> float:
 @pytest.mark.parametrize(
     ("group", "decimal"),
     [
+        (" ", "."),
         ("'", "."),
         ("\u2019", "."),
         ("'", ","),

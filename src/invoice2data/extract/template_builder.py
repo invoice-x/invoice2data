@@ -95,6 +95,9 @@ def field_regex_from_candidate(text: str, candidate: Candidate) -> str:
         value_pattern = r"[\d.,'\u2019]+"
     if candidate.kind == "amount" and _has_decimal_comma(text, candidate):
         value_pattern = rf"{_COMMA_AMOUNT}|{value_pattern}"
+    elif candidate.kind == "amount" and " " in candidate.value:
+        # Match whole groups so a number in the next column stays separate.
+        value_pattern = rf"\d{{1,3}}(?: \d{{3}})+\.\d{{2}}(?!\d)|{value_pattern}"
     elif candidate.kind == "date":
         for pattern in MONTH_NAME_DATE_PATTERNS:
             if re.fullmatch(pattern, candidate.value):
