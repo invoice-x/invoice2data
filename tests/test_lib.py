@@ -182,8 +182,11 @@ class TestBackendCascade(unittest.TestCase):
 
         # Exercise the reader order independently of the host's installed tools.
         for available in ([pdfium, pdftotext], [pdfium], [pdftotext], []):
-            with self.subTest(available=available), mock.patch(
-                "invoice2data.api.is_available", side_effect=available.__contains__
+            with (
+                self.subTest(available=available),
+                mock.patch(
+                    "invoice2data.api.is_available", side_effect=available.__contains__
+                ),
             ):
                 # With no available readers, the resolver still tries pdftotext.
                 expected = available or [pdftotext]
