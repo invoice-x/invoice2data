@@ -23,6 +23,15 @@ def test_find_amounts_handles_separators() -> None:
     assert amounts["99.00"] == 99.0
 
 
+def test_find_amounts_after_quantity() -> None:
+    for separator in ("\n", "\r", "\r\n", "\t", "\f", "\v", "\x85", "\u2028", "\u2029"):
+        text = f"Qty: 2{separator}123.45"
+        assert find_amounts(text) == [
+            Candidate("amount", "123.45", text.index("123"), len(text), 123.45)
+        ]
+    assert find_amounts("2 123.45")[0].parsed == 2123.45
+
+
 def test_find_identifiers_typed_via_validators() -> None:
     text = "IBAN NL91ABNA0417164300 VAT NL123456789B01 BIC DEUTDEFF"
     by_kind = {c.kind: c.parsed for c in find_identifiers(text)}
