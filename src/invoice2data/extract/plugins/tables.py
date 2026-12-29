@@ -107,16 +107,16 @@ def _extract_table_body(content: str, table: dict[str, Any]) -> str | None:
         table (dict[str, Any]): The validated table settings.
 
     Returns:
-        str | None: The extracted table body, or None if start or end
-                       regexes are not found.
+        str | None: The extracted table body, or None if start is not found
+                       or end is not found after it.
     """
     start = _regex.search(table["start"], content)
-    end = _regex.search(table["end"], content)
-
     if not start:
         logger.debug("Failed to find the start of the table")
         return None
 
+    # The end text may also appear above the table, so search from the start match on.
+    end = _regex.search(table["end"], content, pos=start.end())
     if not end:
         logger.debug("Failed to find the end of the table")
         return None
