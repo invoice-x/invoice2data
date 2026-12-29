@@ -2,6 +2,8 @@
 
 from typing import Any
 
+import pytest
+
 from invoice2data.extract.invoice_template import _apply_tax_to_lines
 from invoice2data.extract.invoice_template import _single_active_rate
 
@@ -176,3 +178,34 @@ def test_unmatched_code_with_explicit_zero_tax_skips_single_rate() -> None:
             "line_tax_amount": 20,
         },
     ]
+
+
+@pytest.mark.parametrize(
+    "partial_row",
+    [
+        {"price_subtotal": 40},
+        {"line_tax_percent": "unreadable", "line_tax_amount": 4},
+    ],
+)
+def test_unknown_active_rate_blocks_fallback_but_keeps_code_matches(
+    partial_row: dict[str, object],
+) -> None:
+    """An incomplete tax summary cannot establish a single rate for all goods."""
+    output: dict[str, Any] = {
+        "lines": [
+            {"price_subtotal": 40},
+            {"price_subtotal": 100, "line_tax_code": "A"},
+        ],
+        "tax_lines": [
+            {"line_tax_code": "A", "line_tax_percent": 20, "price_subtotal": 100},
+            partial_row,
+        ],
+    }
+    _apply_tax_to_lines(output)
+    assert output["lines"][0] == {"price_subtotal": 40}
+    assert output["lines"][1]["line_tax_amount"] == 20
+
+
+def test_empty_summary_row_without_rate_does_not_block_fallback() -> None:
+    rows = [{"price_subtotal": 0}, {"line_tax_percent": 20, "price_subtotal": 100}]
+    assert _single_active_rate(rows) == 20

@@ -499,7 +499,8 @@ def _single_active_rate(tax_lines: list[Any]) -> Any:
     A row counts as "active" when its ``line_tax_percent`` is non-zero and it has
     a non-zero ``price_subtotal`` or ``line_tax_amount`` (goods were taxed at that
     rate). A nonzero subtotal at 0% also rules out a blanket rate because
-    some goods are exempt. Empty summary rows do not affect the decision.
+    some goods are exempt. A row with amounts but no readable rate also
+    makes the rate ambiguous. Empty summary rows do not affect the decision.
 
     Args:
         tax_lines (list[Any]): The ``tax_lines`` summary rows.
@@ -511,17 +512,18 @@ def _single_active_rate(tax_lines: list[Any]) -> Any:
     for row in tax_lines:
         if not isinstance(row, dict):
             continue
+        subtotal = _to_float(row.get("price_subtotal")) or 0.0
+        amount = _to_float(row.get("line_tax_amount")) or 0.0
+        if not (subtotal or amount):
+            continue
         percent = _to_float(row.get("line_tax_percent"))
         if percent is None:
-            continue
-        subtotal = _to_float(row.get("price_subtotal")) or 0.0
+            return None
         if percent == 0:
             if subtotal:
                 return None
             continue
-        amount = _to_float(row.get("line_tax_amount")) or 0.0
-        if subtotal or amount:
-            rates[percent] = row["line_tax_percent"]
+        rates[percent] = row["line_tax_percent"]
     if len(rates) == 1:
         return next(iter(rates.values()))
     return None
