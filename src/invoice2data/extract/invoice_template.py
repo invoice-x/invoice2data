@@ -609,12 +609,15 @@ def _validate_tax_total(output: dict[str, Any], template_name: str) -> None:
     amount_tax = output.get("amount_tax")
     if not isinstance(tax_lines, list) or not isinstance(amount_tax, int | float):
         return
-    total = sum(
+    amounts = [
         row["line_tax_amount"]
         for row in tax_lines
         if isinstance(row, dict) and isinstance(row.get("line_tax_amount"), int | float)
-    )
-    if total and abs(total - amount_tax) > 0.02:
+    ]
+    if not amounts:
+        return
+    total = sum(amounts)
+    if abs(total - amount_tax) > 0.02:
         logger.warning(
             "tax_lines total (%.2f) does not match amount_tax (%.2f) in %s",
             total,

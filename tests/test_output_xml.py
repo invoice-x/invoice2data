@@ -2,8 +2,34 @@
 
 import datetime
 from pathlib import Path
+from xml.parsers.expat import ExpatError
+
+import pytest
 
 from invoice2data.output import to_xml
+
+
+def test_xml_format_error_preserves_previous_report(tmp_path: Path) -> None:
+    """A bad field in the second invoice must leave the last report readable."""
+    target = tmp_path / "report.xml"
+    first = {"invoice_number": "OLD001"}
+    to_xml.write_to_file([first], str(target))
+    previous = target.read_bytes()
+    assert b"<invoice_number>OLD001</invoice_number>" in previous
+
+    with pytest.raises(ExpatError):
+        to_xml.write_to_file([first, {"PO number": "K12"}], str(target))
+    assert target.read_bytes() == previous
+
+    to_xml.write_to_file([{"invoice_number": "NEW002"}], str(target))
+    assert b"<invoice_number>NEW002</invoice_number>" in target.read_bytes()
+
+
+def test_xml_format_error_does_not_create_report(tmp_path: Path) -> None:
+    """A failed first export must leave the suffixed destination absent."""
+    with pytest.raises(ExpatError):
+        to_xml.write_to_file([{"PO number": "K12"}], str(tmp_path / "report"))
+    assert not (tmp_path / "report.xml").exists()
 
 
 def test_xml_handles_all_value_types(tmp_path: Path) -> None:

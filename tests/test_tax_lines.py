@@ -6,6 +6,7 @@ import pytest
 
 from invoice2data import extract_data
 from invoice2data.extract.invoice_template import _compute_line_tax
+from invoice2data.extract.invoice_template import _validate_tax_total
 from invoice2data.extract.loader import read_templates
 from invoice2data.input import text
 
@@ -82,3 +83,41 @@ def test_product_lines_are_left_untouched() -> None:
     output = {"lines": [{"price_subtotal": 100.0, "line_tax_percent": 21.0}]}
     _compute_line_tax(output)
     assert "line_tax_amount" not in output["lines"][0]
+
+
+@pytest.mark.parametrize("amounts", [[0.0], [2.5, -2.5]])
+def test_zero_tax_total_warns_on_mismatch(
+    amounts: list[float], caplog: pytest.LogCaptureFixture
+) -> None:
+    output = {
+        "tax_lines": [{"line_tax_amount": amount} for amount in amounts],
+        "amount_tax": 1.25,
+    }
+
+    _validate_tax_total(output, "receipt.yml")
+
+    assert (
+        "tax_lines total (0.00) does not match amount_tax (1.25) in receipt.yml"
+        in caplog.messages
+    )
+
+
+@pytest.mark.parametrize(
+    ("tax_lines", "amount_tax"),
+    [
+        ([], 1.25),
+        ([{}, {"line_tax_amount": "unknown"}], 1.25),
+        ([{"line_tax_amount": 0}], 0.0),
+        ([{"line_tax_amount": 0}], 0.02),
+    ],
+)
+def test_missing_or_matching_tax_total_does_not_warn(
+    tax_lines: list[dict[str, object]],
+    amount_tax: float,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    _validate_tax_total(
+        {"tax_lines": tax_lines, "amount_tax": amount_tax}, "receipt.yml"
+    )
+
+    assert not caplog.messages

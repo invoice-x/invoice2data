@@ -81,19 +81,16 @@ def _set_scalar(tag: ElementTree.Element, value: Any, date_format: str) -> None:
 def write_to_file(
     data: list[dict[str, Any]], path: str, date_format: str = "%Y-%m-%d"
 ) -> None:
-    """Export extracted fields to xml.
+    """Export extracted fields to XML.
 
-    Appends .xml to path if missing and generates xml file in specified directory,
-    if not then in root.
+    The report is formatted before the destination is opened. If formatting
+    fails, the existing file stays intact and no new file is created.
 
     Args:
         data (list[dict[str, Any]]): List of dictionaries containing extracted fields.
-        path (str): Path to save the generated XML file.
+        path (str): Output filename (with .xml appended if missing) or stream alias.
         date_format (str, optional): Date format used in generated file.
             Defaults to "%Y-%m-%d".
-
-    Notes:
-        Provide a filename to the `path` parameter.
 
     Examples:
         >>> import tempfile
@@ -106,10 +103,11 @@ def write_to_file(
         True
     """
     tag_data = ElementTree.Element("data")
-    with open_output(path, ".xml") as xml_file:
-        for i, line in enumerate(data):
-            tag_item = ElementTree.SubElement(tag_data, "item")
-            tag_item.set("id", str(i + 1))
-            dict_to_tags(tag_item, line, date_format)
+    for i, line in enumerate(data):
+        tag_item = ElementTree.SubElement(tag_data, "item")
+        tag_item.set("id", str(i + 1))
+        dict_to_tags(tag_item, line, date_format)
 
-        xml_file.write(prettify(tag_data))
+    report = prettify(tag_data)
+    with open_output(path, ".xml") as xml_file:
+        xml_file.write(report)
