@@ -22,7 +22,7 @@
 | src/invoice2data/extract/\_regex.py                   |       64 |        0 |       14 |        0 |    100% |           |
 | src/invoice2data/extract/candidates.py                |       60 |        4 |       20 |        3 |     91% |95-96, 130-\>128, 164, 166 |
 | src/invoice2data/extract/excalibur.py                 |       35 |        0 |       10 |        0 |    100% |           |
-| src/invoice2data/extract/invoice\_template.py         |      270 |       14 |      132 |       13 |     93% |118, 150, 155, 224, 230, 296, 333-\>317, 433, 442-443, 489-\>exit, 492-\>exit, 585, 594-595, 648-649 |
+| src/invoice2data/extract/invoice\_template.py         |      271 |       15 |      132 |       14 |     93% |118, 150, 155, 224, 230, 296, 333-\>317, 433, 442-443, 489-\>exit, 492-\>exit, 525, 587, 596-597, 650-651 |
 | src/invoice2data/extract/labels.py                    |       36 |        0 |        8 |        0 |    100% |           |
 | src/invoice2data/extract/loader.py                    |      141 |        8 |       58 |        7 |     92% |129-133, 135-\>127, 171, 236-\>223, 279-283, 292-296, 302 |
 | src/invoice2data/extract/parsers/\_\_init\_\_.py      |        3 |        0 |        0 |        0 |    100% |           |
@@ -84,7 +84,7 @@
 | tests/test\_interactive\_template.py                  |       41 |        0 |        0 |        0 |    100% |           |
 | tests/test\_invoice\_template.py                      |      126 |        2 |        2 |        1 |     98% |   64, 281 |
 | tests/test\_issue\_497.py                             |       17 |        0 |        0 |        0 |    100% |           |
-| tests/test\_issue\_535.py                             |       57 |        0 |        0 |        0 |    100% |           |
+| tests/test\_issue\_535.py                             |       67 |        0 |        0 |        0 |    100% |           |
 | tests/test\_issue\_544.py                             |       18 |        0 |        0 |        0 |    100% |           |
 | tests/test\_issue\_608.py                             |       34 |        0 |        0 |        0 |    100% |           |
 | tests/test\_issue\_618.py                             |       11 |        0 |        0 |        0 |    100% |           |
@@ -123,7 +123,7 @@
 | tests/test\_text\_cache.py                            |       39 |        0 |        0 |        0 |    100% |           |
 | tests/test\_unece\_uom.py                             |       45 |        0 |        0 |        0 |    100% |           |
 | tests/test\_validators.py                             |       28 |        0 |        0 |        0 |    100% |           |
-| **TOTAL**                                             | **5820** |  **152** | **1164** |  **117** | **96%** |           |
+| **TOTAL**                                             | **5831** |  **153** | **1164** |  **118** | **96%** |           |
 
 
 ## Setup coverage badge
