@@ -92,8 +92,16 @@ Open a [pull request] to submit changes to this project.
 Your pull request needs to meet the following guidelines for acceptance:
 
 - The Nox test suite must pass without errors and warnings.
-- Include unit tests. This project maintains 100% code coverage.
+- Include unit tests. Every line you add should be covered (CI enforces a
+  project-wide floor of 90%).
 - If your changes add functionality, update the documentation accordingly.
+- Write the PR title in English, as a [Conventional Commit]
+  (`fix(tables): ...`, `test: ...`). It becomes the squashed commit message.
+- Keep one change per PR. Don't let a draft get worse to fix another case:
+  if a heuristic trades one result for another, say so in the description.
+- Run `pre-commit run --all-files` before pushing. CI fails on formatting alone.
+- AI-assisted contributions are welcome. Please say so in the description and
+  review the change yourself before submitting.
 
 Feel free to submit early, though—we can always iterate on this.
 
@@ -102,6 +110,21 @@ To run linting and code formatting checks before committing your change, you can
 ```console
 $ nox --session=pre-commit -- install
 ```
+
+CI on a pull request from a fork starts only after a maintainer approves it,
+so a fresh PR shows no checks for a while.
+
+### Decisions already made
+
+Please don't reopen these without new evidence:
+
+- **Drafted templates don't treat a space as a thousands separator**
+  (`1 234.56`). A quantity followed by a price (`2 150.00`) looks the same,
+  and every attempt to tell them apart made drafts that work today worse
+  (#849, #859). Apostrophes (`1'234.56`) and dots/commas are supported. The
+  draft is previewed before saving, so a space-grouped total can be fixed by hand.
+
+[conventional commit]: https://www.conventionalcommits.org/
 
 It is recommended to open an issue before starting work on anything.
 This will allow a chance to talk it over with the owners and validate your approach.
