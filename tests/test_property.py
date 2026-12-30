@@ -109,6 +109,32 @@ def test_parse_number_strips_apostrophe_thousands_separator(apostrophe: str) -> 
     assert _tpl().parse_number(f"1{apostrophe}234.50") == 1234.5
 
 
+@pytest.mark.parametrize(
+    ("printed", "expected"),
+    [
+        ("1.249,50-", -1249.5),
+        ("12 500-", -12500.0),
+        ("3-", -3.0),
+        (" 49,50- ", -49.5),
+        ("49,50\u2212", -49.5),
+        ("\u221249,50", -49.5),
+        ("\u22123", -3.0),
+    ],
+)
+def test_parse_number_keeps_minus_sign(printed: str, expected: float) -> None:
+    """SAP forms print the sign behind the number, others print U+2212."""
+    tpl = _tpl(options={**_tpl().options, "decimal_separator": ","})
+    assert tpl.parse_number(printed) == expected
+
+
+@pytest.mark.parametrize("printed", ["100,-", "-12-", "10-12-", "-"])
+def test_parse_number_rejects_other_dashes(printed: str) -> None:
+    """Zero cents, a second sign and a range are not a trailing minus."""
+    tpl = _tpl(options={**_tpl().options, "decimal_separator": ","})
+    with pytest.raises(ValueError, match="could not convert"):
+        tpl.parse_number(printed)
+
+
 # --------------------------------------------------------------------------- #
 # parse_date                                                                  #
 # --------------------------------------------------------------------------- #
