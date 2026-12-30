@@ -62,7 +62,10 @@ _DATE_RE = re.compile(
     r"\b\d{1,4}[/.\-]\d{1,2}[/.\-]\d{1,4}\b|" + "|".join(MONTH_NAME_DATE_PATTERNS)
 )
 _AMOUNT_RE = re.compile(
-    r"(?<![\d.,])\d{1,3}(?:[.,\s]\d{3})+[.,]\d{2}(?!\d)"  # grouped: 1.234,56
+    # Only space separators (Unicode Zs) can group digits across whitespace.
+    # Tabs and line breaks separate a quantity from the following amount.
+    r"(?<![\d.,])\d{1,3}"
+    r"(?:[., \u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]\d{3})+[.,]\d{2}(?!\d)"
     r"|(?<![\d.,])\d{1,3}(?:['\u2019]\d{3})+[.,]\d{2}(?!\d)"  # Swiss: 1'234.56
     r"|(?<![\d.,])\d+[.,]\d{2}(?!\d)"  # plain: 1234.56 / 12,50
 )
