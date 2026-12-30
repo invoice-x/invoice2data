@@ -205,6 +205,8 @@ class InvoiceTemplate(OrderedDictType[str, Any]):
 
         This function parses a numerical value from a string, handling
         different decimal separators and thousands separators based on locale.
+        A minus sign directly behind the number (``12,50-``, as SAP forms print
+        it) makes the value negative, and U+2212 is read as a minus sign.
 
         Args:
             value (str): The string containing the number to be parsed.
@@ -222,6 +224,11 @@ class InvoiceTemplate(OrderedDictType[str, Any]):
             # Internal invariant: parsers upstream always hand us a string;
             # keep as a runtime TypeError (not asserting on hot path).
             raise TypeError(f"parse_number expected str, got {type(value).__name__}")
+        value = value.replace("\u2212", "-")
+        # Only behind a digit: the dash in ``100,-`` stands for zero cents.
+        if _regex.search(r"\d-\s*$", value):
+            value = "-" + value.strip()[:-1]
+
         # Early exit if no thousands separator or custom decimal separator is present
         if not _regex.search(r"[,.'\u2019\s]", value):
             return float(value)
