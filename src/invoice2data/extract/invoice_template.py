@@ -6,6 +6,8 @@ Templates are initially read from .yml files and then kept as class.
 import unicodedata
 from collections import OrderedDict as OrderedDictType
 from copy import deepcopy
+from decimal import ROUND_HALF_UP
+from decimal import Decimal
 from logging import DEBUG
 from logging import getLogger
 from pprint import pformat
@@ -475,6 +477,23 @@ def _to_float(value: Any) -> float | None:
         return None
 
 
+def _tax_amount(subtotal: float, percent: float) -> float:
+    """Return the tax on ``subtotal``, rounded to cents with half a cent going up.
+
+    Floats can't hold most of these amounts exactly, so ``round()`` turns the 0.105
+    of 21% on 0.50 into 0.10. Tax rules want 0.11.
+
+    Args:
+        subtotal (float): The amount excluding tax.
+        percent (float): The tax rate, e.g. ``21.0``.
+
+    Returns:
+        float: The tax amount.
+    """
+    tax = Decimal(str(subtotal)) * Decimal(str(percent)) / 100
+    return float(tax.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+
+
 def _set_line_rate(line: dict[str, Any], percent: Any) -> None:
     """Set ``line_tax_percent`` on a line and compute its ``line_tax_amount``.
 
@@ -490,7 +509,7 @@ def _set_line_rate(line: dict[str, Any], percent: Any) -> None:
         subtotal = _to_float(line["price_subtotal"])
         rate = _to_float(percent)
         if subtotal is not None and rate is not None:
-            line["line_tax_amount"] = round(subtotal * rate / 100, 2)
+            line["line_tax_amount"] = _tax_amount(subtotal, rate)
 
 
 def _single_active_rate(tax_lines: list[Any]) -> Any:
@@ -572,9 +591,9 @@ def _compute_line_tax(output: dict[str, Any]) -> None:
     """Fill in a missing ``line_tax_amount`` for ``tax_lines`` rows.
 
     For each per-rate row in ``tax_lines`` that has ``line_tax_percent`` and
-    ``price_subtotal`` but no ``line_tax_amount``, compute it as
-    ``round(price_subtotal * line_tax_percent / 100, 2)``. Existing values are
-    never overwritten. (Product ``lines`` are left untouched.)
+    ``price_subtotal`` but no ``line_tax_amount``, compute it with
+    :func:`_tax_amount`. Existing values are never overwritten. (Product
+    ``lines`` are left untouched.)
 
     Args:
         output (dict[str, Any]): The extracted-fields dictionary, modified in place.
@@ -595,7 +614,7 @@ def _compute_line_tax(output: dict[str, Any]) -> None:
                 subtotal = float(row["price_subtotal"])
             except (TypeError, ValueError):
                 continue
-            row["line_tax_amount"] = round(subtotal * percent / 100, 2)
+            row["line_tax_amount"] = _tax_amount(subtotal, percent)
 
 
 def _validate_tax_total(output: dict[str, Any], template_name: str) -> None:
