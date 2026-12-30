@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from invoice2data import extract_data
+from invoice2data.extract.invoice_template import _apply_tax_to_lines
 from invoice2data.extract.invoice_template import _compute_line_tax
 from invoice2data.extract.invoice_template import _validate_tax_total
 from invoice2data.extract.loader import read_templates
@@ -67,6 +68,33 @@ def test_line_tax_amount_computed_for_tax_lines() -> None:
     output = {"tax_lines": [{"price_subtotal": 100.0, "line_tax_percent": 21.0}]}
     _compute_line_tax(output)
     assert output["tax_lines"][0]["line_tax_amount"] == 21.0
+
+
+@pytest.mark.parametrize(
+    ("subtotal", "percent", "tax"),
+    [
+        # Half a cent goes up (these are 0.105, 0.285, 0.015 and 0.825) ...
+        (0.5, 21.0, 0.11),
+        (1.5, 19.0, 0.29),
+        (0.15, 10.0, 0.02),
+        (3.3, 25.0, 0.83),
+        # ... also on a credit note, so that it cancels the invoice.
+        (-0.5, 21.0, -0.11),
+        # Less than half a cent goes down (0.1029).
+        (0.49, 21.0, 0.1),
+    ],
+)
+def test_computed_tax_rounds_half_a_cent_up(
+    subtotal: float, percent: float, tax: float
+) -> None:
+    output = {
+        "tax_lines": [{"price_subtotal": subtotal, "line_tax_percent": percent}],
+        "lines": [{"price_subtotal": subtotal}],
+    }
+    _apply_tax_to_lines(output)
+    _compute_line_tax(output)
+    assert output["tax_lines"][0]["line_tax_amount"] == tax
+    assert output["lines"][0]["line_tax_amount"] == tax
 
 
 def test_existing_line_tax_amount_not_overwritten() -> None:
