@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: MIT
+issuer: Google Cloud EMEA Limited
+keywords:
+  - Google Cloud EMEA Limited
+  - Factuurnummer
+  - Google Workspace
+exclude_keywords:
+  - Creditnota
+fields:
+  invoice_number:
+    parser: regex
+    regex: 'Factuurnummer:\s*(\d+)'
+  date:
+    parser: regex
+    regex: '(\d{1,2}\s+\w{3,9}\.?\s+\d{4})\s+Totaal in EUR'
+    type: date
+  period:
+    parser: regex
+    regex: 'Overzicht voor\s+(\d{1,2} \w+\.? \d{4} - \d{1,2} \w+\.? \d{4})'
+  amount:
+    parser: regex
+    regex: 'Totaal in EUR\s+€\s*(-?[\d.]+,\d{2})'
+    type: float
+  amount_untaxed:
+    parser: regex
+    regex: 'Subtotaal in EUR\s+€\s*(-?[\d.]+,\d{2})'
+    type: float
+  amount_tax:
+    parser: regex
+    regex: 'btw \(\d+%\)\s+€\s*(-?[\d.]+,\d{2})'
+    type: float
+  vat:
+    parser: static
+    value: IE3668997OH
+options:
+  currency: EUR
+  languages:
+    - nl
+  decimal_separator: ','
+  date_formats:
+    - '%d %b %Y'
+  replace:
+    # Dutch month names that the date parser does not know
+    - [' mrt ', ' mar ']
+    - [' mei ', ' may ']
+    - [' okt ', ' oct ']
