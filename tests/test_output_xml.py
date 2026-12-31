@@ -2,6 +2,8 @@
 
 import datetime
 from pathlib import Path
+from typing import IO
+from typing import Any
 from xml.etree import ElementTree
 from xml.parsers.expat import ExpatError
 
@@ -39,16 +41,24 @@ def test_xml_is_utf8_with_a_non_utf8_locale(
     """The report has no encoding declaration, so it has to be UTF-8."""
     original_open = Path.open
 
-    def cp1252_open(path, mode="r", buffering=-1, encoding=None, *args):
+    def cp1252_open(
+        path: Path,
+        mode: str = "r",
+        buffering: int = -1,
+        encoding: str | None = None,
+        errors: str | None = None,
+        newline: str | None = None,
+    ) -> IO[Any]:
         if "b" not in mode and encoding in (None, "locale"):
             encoding = "cp1252"  # the default on western European Windows
-        return original_open(path, mode, buffering, encoding, *args)
+        return original_open(path, mode, buffering, encoding, errors, newline)
 
     monkeypatch.setattr(Path, "open", cp1252_open)
     target = tmp_path / "out.xml"
     to_xml.write_to_file([{"issuer": "Müller", "city": "Łódź"}], str(target))
 
     item = ElementTree.parse(target).find("item")  # noqa: S314
+    assert item is not None
     assert item.findtext("issuer") == "Müller"
     assert item.findtext("city") == "Łódź"
 
