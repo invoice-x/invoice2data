@@ -67,6 +67,11 @@ _AMOUNT_RE = re.compile(
     r"(?<![\d.,])\d{1,3}"
     r"(?:[., \u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]\d{3})+[.,]\d{2}(?!\d)"
     r"|(?<![\d.,])\d{1,3}(?:['\u2019]\d{3})+[.,]\d{2}(?!\d)"  # Swiss: 1'234.56
+    # Indian grouping: a lead group of 1-2 digits, then groups of two and a
+    # final group of three (12,34,567.89 / 1,23,456.78). Spaces are left out
+    # on purpose: a quantity followed by a price looks the same, which is why
+    # drafted templates do not treat a space as a thousands separator.
+    r"|(?<![\d.,])\d{1,2}(?:[.,]\d{2})+[.,]\d{3}[.,]\d{2}(?!\d)"
     r"|(?<![\d.,])\d+[.,]\d{2}(?!\d)"  # plain: 1234.56 / 12,50
 )
 # Contiguous identifier tokens (VAT, BIC, IBAN written without spaces).

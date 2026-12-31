@@ -23,6 +23,21 @@ def test_find_amounts_handles_separators() -> None:
     assert amounts["99.00"] == 99.0
 
 
+def test_find_amounts_handles_indian_grouping() -> None:
+    amounts = {c.value: c.parsed for c in find_amounts("Grand Total 1,00,000.00")}
+    assert amounts == {"1,00,000.00": 100000.0}
+
+    amounts = {c.value: c.parsed for c in find_amounts("Total 12,34,567.00")}
+    assert amounts == {"12,34,567.00": 1234567.0}
+
+    # A one-digit lead group, and the same grouping with a comma decimal mark.
+    amounts = {c.value: c.parsed for c in find_amounts("Total 1,23,456.78")}
+    assert amounts == {"1,23,456.78": 123456.78}
+
+    amounts = {c.value: c.parsed for c in find_amounts("Total 12.34.567,89")}
+    assert amounts == {"12.34.567,89": 1234567.89}
+
+
 def test_find_amounts_after_quantity() -> None:
     for separator in ("\n", "\r", "\r\n", "\t", "\f", "\v", "\x85", "\u2028", "\u2029"):
         text = f"Qty: 2{separator}123.45"
