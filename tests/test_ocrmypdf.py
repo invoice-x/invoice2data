@@ -1,9 +1,11 @@
 import sys
 import types
 from pathlib import Path
+from unittest.mock import Mock
 
 import pytest
 
+from invoice2data import extract_data
 from invoice2data.input import ocrmypdf
 
 
@@ -53,3 +55,19 @@ def test_pre_process_pdf_passes_options_and_returns_cleaned_path(
     assert captured["deskew"] is True  # pre-processing knob forwarded
     assert captured["redo_ocr"] is True  # default preserved
     assert "invoice2data_ocrmypdf_" in out  # unique temp dir, collision-safe
+
+
+@pytest.mark.parametrize(
+    ("filename", "reader"), [("invoice.txt", None), ("invoice.dat", "text")]
+)
+def test_unmatched_text_skips_ocr(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, filename: str, reader: str | None
+) -> None:
+    sample = tmp_path / filename
+    sample.write_text("Unrecognized synthetic invoice", encoding="utf-8")
+    ocr = Mock(return_value="")
+    monkeypatch.setattr(ocrmypdf, "ocrmypdf_available", lambda: True)
+    monkeypatch.setattr(ocrmypdf, "to_text", ocr)
+
+    assert extract_data(str(sample), input_module=reader) == {}
+    ocr.assert_not_called()
