@@ -488,7 +488,7 @@ def _ocr_last_resort(
     Returns:
         dict[str, Any]: Extracted fields from the OCR pass, or ``{}``.
     """
-    if not ocrmypdf.ocrmypdf_available() or ocrmypdf in readers:
+    if text in readers or ocrmypdf in readers or not ocrmypdf.ocrmypdf_available():
         return {}
     logger.debug("Primary backends produced no match; falling back to ocrmypdf")
     extracted_str = _safe_to_text(ocrmypdf, invoicefile)
