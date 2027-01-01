@@ -2,11 +2,19 @@ import sys
 from pathlib import Path
 from unittest.mock import MagicMock
 
+import pytest
+
 
 # Add the src directory to the Python path for imports
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
 from invoice2data.input import gvision
+
+
+# These tests patch the google-cloud clients; skip when the optional
+# googlevision extra is not installed.
+pytest.importorskip("google.cloud.vision")
+pytest.importorskip("google.cloud.storage")
 
 
 def test_to_text(mocker: "pytest_mock.MockerFixture") -> None:  # type: ignore [name-defined] # noqa

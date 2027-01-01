@@ -37,16 +37,23 @@ Request features on the [Issue Tracker].
 
 ## How to set up your development environment
 
-You need Python 3.9+ and the following tools:
+You need Python 3.11+ and the following tools:
 
 - [uv]
 - [Nox]
 
-Install the package with development requirements:
+Install the package with development requirements and the default PDF reader:
 
 ```console
-$ uv install
+$ uv sync --extra pdfium
 ```
+
+Optional features are provided as extras (for example `--extra googlevision` or
+`--extra pdfplumber`). Add an extra with `--extra`. Do not use
+`uv sync --all-extras`: the `camelot` and `pdfminer-six` extras are
+incompatible, so uv rejects that command. Install only the extras you need, or
+let [Nox] set up the environments for you (see
+[How to test the project](#how-to-test-the-project)).
 
 You can now run an interactive Python session,
 or the command-line interface:
@@ -58,8 +65,29 @@ $ uv run invoice2data
 
 [uv]: https://docs.astral.sh/uv/
 [nox]: https://nox.thea.codes/
+[Poppler for Windows]: https://github.com/oschwartz10612/poppler-windows/releases
+[UB Mannheim Tesseract installer]: https://github.com/UB-Mannheim/tesseract/wiki
 
 ## How to test the project
+
+Some tests exercise external tools that uv does not install:
+
+- [Poppler](https://poppler.freedesktop.org/) (`pdftotext`) for PDF text
+  extraction and layout tests.
+- [Tesseract](https://tesseract-ocr.github.io/) for OCR tests.
+- Ghostscript and ImageMagick for tests that run `ocrmypdf`.
+
+Tests that need a missing tool are skipped, so the rest of the suite still
+runs without them. On Windows, you can install the tools with
+[Chocolatey](https://chocolatey.org/), as the CI workflow does:
+
+```console
+$ choco install poppler tesseract ghostscript imagemagick
+```
+
+Open a new terminal afterwards so the updated `PATH` is picked up.
+Alternatively, install [Poppler for Windows] and the [UB Mannheim Tesseract
+installer] and add their `bin` directories to `PATH` yourself.
 
 Run the full test suite:
 
