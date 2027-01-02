@@ -72,7 +72,8 @@ def _words(path: str, mtime: float) -> tuple[_Word, ...]:
     import subprocess
 
     cmd = ["pdftotext", "-bbox-layout", "-q", path, "-"]
-    proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    # pdftotext writes UTF-8; do not decode it in the encoding of the locale.
+    proc = subprocess.run(cmd, capture_output=True, encoding="utf-8", check=False)
     words: list[_Word] = []
     page = 0
     for match in _BBOX_TOKEN.finditer(proc.stdout):
