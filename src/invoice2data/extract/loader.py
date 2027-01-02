@@ -358,6 +358,20 @@ def prepare_template(tpl: dict[str, Any]) -> dict[str, Any] | None:
                 )
                 return None
 
+    # A bare ``options:`` (every option commented out) parses to None and
+    # means the defaults. Any other non-mapping would crash InvoiceTemplate
+    # and take the whole template folder down with it.
+    options = tpl.get("options")
+    if options is None:
+        tpl.pop("options", None)
+    elif not isinstance(options, dict):
+        logger.warning(
+            "Failed to load template %s. 'options' must be a mapping, got %s.",
+            tpl.get("template_name", "<stream>"),
+            type(options).__name__,
+        )
+        return None
+
     # Set priority if not provided
     tpl.setdefault("priority", 5)
 
