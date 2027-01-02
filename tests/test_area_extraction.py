@@ -8,6 +8,7 @@ add parallel assertions that the Python-crop output satisfies the same checks.
 """
 
 import shutil
+from typing import Any
 
 import pytest
 
@@ -82,3 +83,28 @@ def test_pdfium_missing_area_key_raises_template_syntax_error() -> None:
     incomplete_area = {"f": 1, "l": 1, "r": 300}  # missing x, y, W, H
     with pytest.raises(TemplateSyntaxError, match="missing required key"):
         pdfium.to_text(OYO, incomplete_area)
+
+
+def test_area_text_is_utf8_with_a_non_utf8_locale(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Area words are read as UTF-8, like the full page, whatever the locale."""
+    import subprocess
+
+    original_run = subprocess.run
+
+    def cp1252_run(*args: Any, **kwargs: Any) -> Any:
+        if kwargs.get("text") and not kwargs.get("encoding"):
+            kwargs["encoding"] = "cp1252"  # the default on western European Windows
+        return original_run(*args, **kwargs)
+
+    monkeypatch.setattr(subprocess, "run", cp1252_run)
+    page = {"f": 1, "l": 1, "r": 100, "x": 0, "y": 0, "W": 900, "H": 1200}
+    pdftotext._words.cache_clear()
+    try:
+        text = pdftotext.to_text("tests/compare/NetpresseInvoice.pdf", page)
+    finally:
+        pdftotext._words.cache_clear()
+
+    assert "Désignation" in text
+    assert "€" in text
