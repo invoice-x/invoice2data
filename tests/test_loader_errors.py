@@ -66,3 +66,39 @@ def test_read_templates_no_warning_without_duplicates(
     with caplog.at_level(logging.WARNING):
         read_templates(str(tmp_path))
     assert "duplicate key" not in caplog.text
+
+
+def test_read_templates_loads_a_template_with_an_empty_options_block(
+    tmp_path: Path,
+) -> None:
+    """A bare ``options:`` (every option commented out) means the defaults."""
+    (tmp_path / "bare.yml").write_text(
+        "issuer: ACME\n"
+        "keywords: [ACME]\n"
+        "fields:\n"
+        "  amount: TOTAL\\s+([\\d.]+)\n"
+        "options:\n"
+        "  # currency: USD\n",
+        encoding="utf-8",
+    )
+    templates = read_templates(str(tmp_path))
+    assert [t["template_name"] for t in templates] == ["bare.yml"]
+    assert templates[0].options["currency"] == "EUR"
+
+
+def test_read_templates_skips_a_template_whose_options_is_not_a_mapping(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    """One template with a bad ``options`` must not stop the others loading."""
+    (tmp_path / "bad.yml").write_text(
+        "issuer: ACME\nkeywords: [ACME]\nfields: {}\noptions:\n  - currency: USD\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "good.yml").write_text(
+        "issuer: Good\nkeywords: [Good]\nfields: {}\n", encoding="utf-8"
+    )
+    with caplog.at_level(logging.WARNING):
+        templates = read_templates(str(tmp_path))
+
+    assert [t["template_name"] for t in templates] == ["good.yml"]
+    assert "bad.yml. 'options' must be a mapping, got list" in caplog.text

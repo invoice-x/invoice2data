@@ -169,7 +169,8 @@ def test_ordered_load_accepts_well_formed_stream(
 ) -> None:
     """A stream with the required `keywords` field always parses into a template."""
     tpl_dict = {"issuer": "H", "keywords": keywords, **extra}
-    assume(all(k != "template_name" for k in extra))
+    # ``options`` has to be a mapping; the loader skips a template where it is not.
+    assume(all(k not in ("template_name", "options") for k in extra))
     payload = json.dumps([tpl_dict])
 
     result = ordered_load(payload)
