@@ -2,6 +2,7 @@
 
 import datetime
 import json
+from copy import deepcopy
 from typing import Any
 
 from . import open_output
@@ -53,9 +54,6 @@ def write_to_file(
         >>> path.exists()
         True
     """
-    for invoice in data:
-        for k, v in invoice.items():
-            invoice[k] = format_item(v, date_format)
-
+    export_data = format_item(deepcopy(data), date_format)
     with open_output(path, ".json", encoding="utf-8") as json_file:
-        json.dump(data, json_file, indent=4, ensure_ascii=False)
+        json.dump(export_data, json_file, indent=4, ensure_ascii=False)
